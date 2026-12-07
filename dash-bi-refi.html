@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMNIFINANCEIRA · BI de Crédito com Garantia de Veículo</title>
+<style>
+/* Skip artifact shell — fixed styles served beside every artifact.
+   Tokens, utilities and components (basecoat 1.0 markup, no CDN); artifacts
+   override --accent for their own identity. */
+:root {
+  color-scheme: light dark;
+  --accent: #2563eb;
+  --accent-contrast: #ffffff;
+  --accent-text: color-mix(in srgb, var(--accent) 72%, #000);
+  --bg: #f8f9fb;
+  --surface: #ffffff;
+  --text: #14171f;
+  --text-muted: #5b6472;
+  --border: rgba(20, 23, 31, 0.10);
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(20, 23, 31, 0.08);
+  --space: 16px;
+  --success: #0a7a35;
+  --danger: #c0262d;
+  --warning: #8a5300;
+}
+/* Theme resolution. Without data-theme the viewer's system preference decides,
+   as it always did. With it, the artifact's own choice wins in BOTH directions:
+   a page that hardcodes one palette must not be handed the opposite set of
+   tokens by the machine it happens to be opened on. The dark values appear
+   twice because a media query cannot be folded into a selector list.
+   The attribute sits inside :where() so these blocks keep the specificity of a
+   bare :root — the page's own <style> is linked after this file and must go on
+   overriding any token it wants, exactly as it could before. */
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    --accent-text: color-mix(in srgb, var(--accent) 78%, #fff);
+    --bg: #101318;
+    --surface: #181c23;
+    --text: #eef1f6;
+    --text-muted: #9aa4b2;
+    --border: rgba(238, 241, 246, 0.12);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --success: #4ade80;
+    --danger: #f87171;
+    --warning: #fbbf24;
+  }
+}
+:root:where([data-theme="dark"]) {
+  color-scheme: dark;
+  --accent-text: color-mix(in srgb, var(--accent) 78%, #fff);
+  --bg: #101318;
+  --surface: #181c23;
+  --text: #eef1f6;
+  --text-muted: #9aa4b2;
+  --border: rgba(238, 241, 246, 0.12);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --success: #4ade80;
+  --danger: #f87171;
+  --warning: #fbbf24;
+}
+:root:where([data-theme="light"]) { color-scheme: light; }
+/* Pages generated before the shell had its own components still link the
+   basecoat CDN, which reads its own tokens and switches theme only on a
+   .dark class. Bridged to the shell's, whatever of it those pages use takes
+   the page's accent and follows the declared theme. Its --accent token is a
+   hover tint, renamed in its theme as --color-accent; the shell's --accent is
+   the brand colour, so the tint is derived from it here. */
+:root {
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-contrast);
+  --secondary: color-mix(in srgb, var(--text) 7%, var(--surface));
+  --secondary-foreground: var(--text);
+  --muted: color-mix(in srgb, var(--text) 5%, var(--surface));
+  --muted-foreground: var(--text-muted);
+  --color-accent: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --color-accent-foreground: var(--text);
+  --destructive: var(--danger);
+  --input: var(--border);
+  --ring: var(--accent);
+}
+* { box-sizing: border-box; }
+/* The reset the pages were written against: they all linked basecoat, which
+   ships Tailwind's. Its components now live here, so the reset does too. */
+*, ::before, ::after, ::backdrop { margin: 0; padding: 0; border: 0 solid; }
+/* Preflight's rule too: without it a component class that sets display
+   (.alert, .card, .btn…) beats the hidden attribute and shows the element. */
+[hidden]:where(:not([hidden="until-found"])) { display: none !important; }
+.hidden { display: none !important; }
+h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; }
+a { color: inherit; text-decoration: inherit; }
+b, strong { font-weight: bolder; }
+ol, ul, menu { list-style: none; }
+svg, video, canvas, iframe { display: block; vertical-align: middle; }
+button, input, select, textarea { color: inherit; background-color: transparent; border-radius: 0; }
+table { border-collapse: collapse; }
+hr { height: 0; color: inherit; border-top-width: 1px; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+
+.shell-container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+.shell-section { padding: calc(var(--space) * 2) 0; }
+.shell-grid { display: grid; gap: var(--space); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.shell-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: var(--space); }
+.shell-footer { padding: 24px 0 40px; color: var(--text-muted); font-size: 13px; }
+
+.shell-hero { padding: calc(var(--space) * 3) 0 calc(var(--space) * 2); }
+.shell-hero h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.15; margin: 0 0 10px; text-wrap: balance; }
+.shell-hero p { color: var(--text-muted); max-width: 60ch; margin: 0; }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--space);
+}
+
+.kpi { display: flex; flex-direction: column; gap: 4px; }
+.kpi .kpi-value { font-size: clamp(22px, 2.3vw, 28px); font-weight: 650; line-height: 1.1; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.kpi .kpi-label { font-size: 13px; color: var(--text-muted); }
+.kpi .kpi-delta { font-size: 12.5px; font-weight: 600; }
+.kpi .kpi-delta.up { color: var(--success); }
+.kpi .kpi-delta.down { color: var(--danger); }
+
+table.shell-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.shell-table th {
+  text-align: left; font-size: 11.5px; letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--text-muted); font-weight: 600;
+}
+table.shell-table th, table.shell-table td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--border); }
+table.shell-table td.num, table.shell-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+
+.chart-box { width: 100%; min-height: 220px; }
+.chart-box svg { width: 100%; height: auto; display: block; }
+.chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 12px; font-size: 12.5px; color: var(--text-muted); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.chart-legend b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.muted { color: var(--text-muted); }
+.accent { color: var(--accent-text); }
+.shell-badge, .eyebrow {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-text);
+}
+/* A pill keeps its content width inside flex and grid columns, which would
+   otherwise stretch it across the card; a centred parent still centres it. */
+.shell-badge, .eyebrow, .badge { width: fit-content; max-width: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .shell-fade { animation: shell-fade 400ms ease both; }
+  @keyframes shell-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+
+/* Layout and type utilities: what the pages kept spelling in style="".
+   Spacing and type sizes follow Tailwind's scale; there is no Tailwind. */
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.stack { display: flex; flex-direction: column; gap: var(--space); }
+.between { justify-content: space-between; }
+.grow { flex: 1 1 0; min-width: 0; }
+.cols-2, .cols-3, .cols-4, .cols-5 { display: grid; gap: var(--space); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) {
+  .cols-2, .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cols-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1000px) { .cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.gap-1 { gap: 4px; } .gap-2 { gap: 8px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; } .gap-6 { gap: 24px; }
+.m-0 { margin: 0; }
+.mt-1 { margin-top: 4px; } .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; } .mt-4 { margin-top: 16px; } .mt-6 { margin-top: 24px; }
+.mb-1 { margin-bottom: 4px; } .mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; } .mb-6 { margin-bottom: 24px; }
+.p-2 { padding: 8px; } .p-3 { padding: 12px; } .p-4 { padding: 16px; } .p-6 { padding: 24px; }
+.text-xs { font-size: 12px; } .text-sm { font-size: 14px; } .text-base { font-size: 16px; }
+.text-lg { font-size: 18px; } .text-xl { font-size: 20px; line-height: 1.35; }
+.text-2xl { font-size: 24px; line-height: 1.25; } .text-3xl { font-size: 30px; line-height: 1.2; }
+.font-medium { font-weight: 500; } .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; }
+.text-right { text-align: right; } .text-center { text-align: center; }
+.nowrap { white-space: nowrap; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.w-full { width: 100%; }
+.text-success { color: var(--success); } .text-danger { color: var(--danger); } .text-warning { color: var(--warning); }
+
+/* Components, with basecoat 1.0 markup (variants and sizes are data
+   attributes) and the shell tokens, so a page needs neither component CSS
+   nor a CSS framework. An older page that also links basecoat gets these
+   rules after it, over the same properties. */
+button, input, select, textarea { font: inherit; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 36px; padding: 0 14px; border: 1px solid transparent; border-radius: calc(var(--radius) - 2px);
+  background: var(--accent); color: var(--accent-contrast);
+  font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; text-decoration: none; cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.btn:hover { background: color-mix(in srgb, var(--accent) 86%, #000); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
+.btn[data-variant="secondary"] { background: color-mix(in srgb, var(--text) 8%, var(--surface)); color: var(--text); }
+.btn[data-variant="secondary"]:hover { background: color-mix(in srgb, var(--text) 14%, var(--surface)); }
+.btn[data-variant="outline"] { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn[data-variant="ghost"] { background: transparent; color: var(--text); }
+.btn[data-variant="outline"]:hover, .btn[data-variant="ghost"]:hover { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.btn[data-variant="destructive"] { background: var(--danger); color: var(--bg); }
+.btn[data-variant="destructive"]:hover { background: color-mix(in srgb, var(--danger) 86%, var(--text)); }
+.btn[data-variant="link"] { height: auto; padding: 0; background: none; color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.btn[data-size="sm"] { height: 30px; padding: 0 10px; font-size: 13px; }
+.btn[data-size="lg"] { height: 42px; padding: 0 20px; font-size: 15px; }
+.btn[data-size="icon"] { width: 36px; padding: 0; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+  border: 1px solid transparent; border-radius: 999px; background: var(--accent); color: var(--accent-contrast);
+  font-size: 12px; font-weight: 600; line-height: 1.5; white-space: nowrap;
+}
+.badge[data-variant="secondary"] { background: color-mix(in srgb, var(--text) 8%, var(--surface)); color: var(--text); }
+.badge[data-variant="outline"] { background: transparent; color: var(--text); border-color: var(--border); }
+.badge[data-variant="destructive"] { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); color: var(--danger); }
+
+.alert {
+  display: grid; gap: 4px; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); font-size: 14px;
+}
+.alert h2, .alert h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.alert p, .alert section { margin: 0; color: var(--text-muted); }
+.alert[data-variant="destructive"] { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); background: color-mix(in srgb, var(--danger) 7%, var(--surface)); color: var(--danger); }
+
+.card {
+  display: flex; flex-direction: column; gap: 16px; padding: 20px 0;
+  border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px);
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+}
+.card > header, .card > section, .card > footer { padding: 0 20px; }
+.card > header { display: grid; gap: 4px; }
+.card > header h2, .card > header h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.card > header p { margin: 0; color: var(--text-muted); font-size: 14px; }
+.card > footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.input {
+  width: 100%; min-height: 36px; padding: 6px 12px; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px);
+  background: var(--surface); color: var(--text); font-size: 14px;
+}
+textarea.input { min-height: 84px; resize: vertical; }
+.input::placeholder { color: var(--text-muted); }
+.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.field { display: grid; gap: 6px; }
+.field label { font-size: 14px; font-weight: 500; }
+.field [role="alert"] { color: var(--danger); font-size: 13px; }
+
+dialog.dialog {
+  width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px); margin: auto; padding: 0;
+  border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px);
+  background: var(--surface); color: var(--text); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+dialog.dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+dialog.dialog > div { display: grid; gap: 16px; padding: 24px; }
+dialog.dialog header { display: grid; gap: 4px; }
+dialog.dialog header h2 { margin: 0; font-size: 18px; font-weight: 600; }
+dialog.dialog header p { margin: 0; color: var(--text-muted); font-size: 14px; }
+dialog.dialog footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+.tabs { display: grid; gap: 12px; }
+.tabs > [role="tablist"] {
+  display: inline-flex; gap: 4px; width: fit-content; max-width: 100%; padding: 4px; overflow-x: auto;
+  border-radius: var(--radius); background: color-mix(in srgb, var(--text) 6%, var(--surface));
+}
+.tabs [role="tab"] {
+  padding: 6px 12px; border: 0; border-radius: calc(var(--radius) - 4px); background: transparent;
+  color: var(--text-muted); font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer;
+}
+.tabs [role="tab"][aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.tabs [role="tabpanel"][hidden] { display: none; }
+
+.accordion > details { border-bottom: 1px solid var(--border); }
+.accordion > details > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 0; font-weight: 500; list-style: none; cursor: pointer;
+}
+.accordion > details > summary::-webkit-details-marker { display: none; }
+.accordion > details > summary::after { content: "+"; color: var(--text-muted); font-size: 18px; line-height: 1; }
+.accordion > details[open] > summary::after { content: "\2212"; }
+.accordion > details > :not(summary) { margin: 0 0 14px; color: var(--text-muted); }
+
+.toaster {
+  position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; flex-direction: column-reverse; gap: 8px;
+  width: min(360px, calc(100vw - 32px)); pointer-events: none;
+}
+.toaster .toast { pointer-events: auto; transition: opacity 200ms ease, transform 200ms ease; }
+.toaster .toast[aria-hidden="true"] { opacity: 0; transform: translateY(8px); }
+.toaster .toast-content {
+  padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); font-size: 13px;
+}
+.toaster .toast-content h2 { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
+.toaster .toast-content p { margin: 0; color: var(--text-muted); }
+
+/* skipUI building blocks. */
+.skip-table-search { max-width: 320px; margin-bottom: 12px; }
+.skip-table-wrap { overflow-x: auto; }
+table.shell-table th[data-sort] { cursor: pointer; user-select: none; }
+table.shell-table th[aria-sort="ascending"]::after { content: " \25B2"; font-size: 9px; }
+table.shell-table th[aria-sort="descending"]::after { content: " \25BC"; font-size: 9px; }
+table.shell-table td.skip-table-empty { color: var(--text-muted); text-align: center; padding: 24px 0; }
+.skip-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 13px; color: var(--text-muted); }
+.toaster .toast[data-type="success"] .toast-content { border-left: 3px solid var(--success); }
+.toaster .toast[data-type="error"] .toast-content { border-left: 3px solid var(--danger); }
+
+</style>
+<script>
+/* Skip artifact shell — fixed helpers served beside every artifact. */
+(function () {
+  "use strict";
+
+  var fmt = {
+    num: function (v, opts) { return new Intl.NumberFormat("pt-BR", opts || {}).format(v); },
+    brl: function (v) { return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v); },
+    pct: function (v) { return new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 1 }).format(v); },
+    compact: function (v) { return new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 }).format(v); },
+    brlCompact: function (v) { return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: 1 }).format(v); }
+  };
+
+  // axisLabels formats the five y-axis ticks in the unit the chart declared
+  // (percent, BRL or plain numbers), compact so long values never clip, with
+  // the fewest decimals that still print every tick exactly (1,5 mi, not 2 mi).
+  function axisLabels(format, ticks) {
+    function at(digits) {
+      var opts = { notation: "compact", maximumFractionDigits: digits };
+      if (format === "pct") opts = { style: "percent", maximumFractionDigits: digits };
+      else if (format === "brl") opts = { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: digits };
+      var nf = new Intl.NumberFormat("pt-BR", opts);
+      return ticks.map(function (t) { return nf.format(t); });
+    }
+    for (var digits = 0; digits < 2; digits++) {
+      if (at(digits).join("|") === at(digits + 1).join("|")) return at(digits);
+    }
+    return at(2);
+  }
+
+  // yAxisPad formats the ticks and measures the left padding they need from
+  // the longest one; drawYAxis then draws the grid and the labels.
+  function yAxisPad(format, max) {
+    var labels = axisLabels(format, [0, max / 4, max / 2, (max * 3) / 4, max]);
+    var longest = labels.reduce(function (m, l) { return Math.max(m, l.length); }, 0);
+    return { labels: labels, padL: Math.max(40, Math.round(longest * 6.2) + 14) };
+  }
+  function drawYAxis(svg, axis, W, padR, padT, plotH) {
+    for (var g = 0; g <= 4; g++) {
+      var gy = padT + plotH - (plotH * g) / 4;
+      svg.appendChild(svgEl("line", { x1: axis.padL, y1: gy, x2: W - padR, y2: gy, stroke: "currentColor", "stroke-opacity": 0.08 }));
+      var lbl = svgEl("text", { x: axis.padL - 8, y: gy + 4, "text-anchor": "end", "font-size": 10, fill: mutedColor() });
+      lbl.textContent = axis.labels[g];
+      svg.appendChild(lbl);
+    }
+  }
+
+  // xLabelStep: show every k-th category label so labels never overlap, and
+  // always the last one (counted back from the end).
+  function xLabelStep(labels, step) {
+    var longest = labels.reduce(function (m, l) { return Math.max(m, String(l).length); }, 0);
+    return Math.max(1, Math.ceil((longest * 6.4 + 8) / Math.max(step, 1)));
+  }
+  function drawXLabel(svg, text, x, y, W, edgeGuard) {
+    var anchor = "middle";
+    var half = String(text).length * 3.2;
+    if (edgeGuard && x - half < 4) anchor = "start";
+    if (edgeGuard && x + half > W - 4) anchor = "end";
+    var tx = svgEl("text", { x: x, y: y, "text-anchor": anchor, "font-size": 11, fill: mutedColor() });
+    tx.textContent = text;
+    svg.appendChild(tx);
+  }
+  // categoryLines fits a bar's category name in its slot: one line, two lines
+  // split at a space, or cut with "…". A bar without its name can't be read, so
+  // categories are never skipped; null when the slot is too narrow for that.
+  function categoryLines(text, slot) {
+    var fit = Math.floor((slot - 6) / 6.4);
+    var s = String(text);
+    if (fit < 4) return null;
+    if (s.length <= fit) return [s];
+    var cut = function (t) { return t.length <= fit ? t : t.slice(0, fit - 1).trimEnd() + "…"; };
+    var best = -1;
+    for (var i = 0; i < s.length; i++) {
+      if (s[i] === " " && (best < 0 || Math.abs(s.length / 2 - i) < Math.abs(s.length / 2 - best))) best = i;
+    }
+    if (best < 0) return [cut(s)];
+    return [cut(s.slice(0, best)), cut(s.slice(best + 1))];
+  }
+  function legend(el, items) {
+    var box = document.createElement("div");
+    box.className = "chart-legend";
+    items.forEach(function (it) {
+      var row = document.createElement("span");
+      var dot = document.createElement("i");
+      dot.style.background = it.color;
+      row.appendChild(dot);
+      row.appendChild(document.createTextNode((it.label || "") + (it.value ? " " : "")));
+      if (it.value) {
+        var v = document.createElement("b");
+        v.textContent = it.value;
+        row.appendChild(v);
+      }
+      box.appendChild(row);
+    });
+    resolve(el).appendChild(box);
+  }
+  var seriesPalette = ["#1baf7a", "#eda100", "#e34948", "#4a3aa7", "#e87ba4", "#0ea5b7"];
+
+  // format accepts a function OR one of the fmt names ("num" | "brl" | "pct").
+  // A page's function may return nothing or throw: the chart prints its
+  // number instead of taking the rest of the page script down with it.
+  function coerceFormat(spec) {
+    if (typeof spec === "function") {
+      return function (v) {
+        try {
+          var out = spec(v);
+          return out == null ? "" : String(out);
+        } catch (e) {
+          return fmt.num(v);
+        }
+      };
+    }
+    if (typeof spec === "string" && fmt[spec]) return fmt[spec];
+    return function (v) { return fmt.num(v); };
+  }
+
+  function accent() {
+    return getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#2563eb";
+  }
+  function mutedColor() {
+    return getComputedStyle(document.documentElement).getPropertyValue("--text-muted").trim() || "#5b6472";
+  }
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+  function frame(el, w, h) {
+    var svg = svgEl("svg", { viewBox: "0 0 " + w + " " + h, role: "img" });
+    el = resolve(el);
+    el.innerHTML = "";
+    el.appendChild(svg);
+    return svg;
+  }
+
+  // maxOf guards the axis scale: empty values would give -Infinity (truthy,
+  // so "|| 1" can't catch it) and a non-positive max would flip the chart.
+  // finite reads a chart value as a number, 0 when it is not one (NaN,
+  // Infinity, a stray string), so one bad value cannot blank the axis.
+  function finite(v) {
+    var n = +v;
+    return isFinite(n) ? n : 0;
+  }
+
+  function maxOf(values) {
+    var m = values.length ? Math.max.apply(null, values.map(finite)) : 0;
+    return m > 0 ? m : 1;
+  }
+
+  // labelsFor pads or trims the category names to the n points drawn: pages
+  // pass labels and values of different lengths, and one throw here loses
+  // every section the page renders after the chart.
+  function labelsFor(cfg, n) {
+    var out = [];
+    for (var i = 0; i < n; i++) out.push(cfg.labels && cfg.labels[i] != null ? String(cfg.labels[i]) : "");
+    return out;
+  }
+
+  // niceMax rounds the scale up so the four grid steps land on round values
+  // (1, 1.5, 2, 2.5, 3, 4, 5, 6 or 8 × 10^k) and the tick labels read exactly.
+  function niceMax(max) {
+    var raw = max / 4;
+    var mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var res = raw / mag;
+    var steps = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+    var nice = steps.filter(function (s) { return s >= res - 1e-9; })[0];
+    return nice * mag * 4;
+  }
+
+  // bar(el, {labels:[], values:[], color?, format?}) — vertical bar chart.
+  function bar(el, cfg) {
+    var W = 640, H = 280, padB = 30, padT = 12, padR = 12;
+    var max = niceMax(maxOf(cfg.values));
+    var axis = yAxisPad(cfg.format, max);
+    var svg = frame(el, W, H);
+    var n = cfg.values.length;
+    var labels = labelsFor(cfg, n);
+    var plotW = W - axis.padL - padR;
+    var step = plotW / n, bw = Math.min(step * 0.62, 64);
+    var names = labels.map(function (l) { return categoryLines(l, step); });
+    var named = names.every(Boolean);
+    if (named && names.some(function (l) { return l.length > 1; })) padB = 42;
+    var plotH = H - padT - padB;
+    var color = cfg.color || accent();
+    var f = coerceFormat(cfg.format);
+    var every = xLabelStep(labels, step);
+    drawYAxis(svg, axis, W, padR, padT, plotH);
+    cfg.values.forEach(function (v, i) {
+      var bh = Math.max(0, (finite(v) / max) * plotH);
+      var x = axis.padL + i * step + (step - bw) / 2;
+      var y = padT + plotH - bh;
+      var r = svgEl("rect", { x: x, y: y, width: bw, height: bh, rx: 4, fill: (cfg.colors && cfg.colors[i]) || color });
+      var t = svgEl("title", {});
+      t.textContent = labels[i] + ": " + f(v);
+      r.appendChild(t);
+      svg.appendChild(r);
+      if (named) {
+        names[i].forEach(function (text, li) {
+          drawXLabel(svg, text, x + bw / 2, padT + plotH + 18 + li * 13, W, false);
+        });
+      } else if ((n - 1 - i) % every === 0) {
+        drawXLabel(svg, labels[i], x + bw / 2, H - 10, W, false);
+      }
+    });
+  }
+
+  // line(el, {labels:[], values:[] | series:[{label, values, color?}], color?, format?})
+  // — one line, or several series on one scale with a legend under the chart.
+  function line(el, cfg) {
+    var W = 640, H = 280, padB = 30, padT = 12, padR = 16;
+    var series = cfg.series && cfg.series.length
+      ? cfg.series
+      : [{ label: "", values: cfg.values || [], color: cfg.color }];
+    var all = [];
+    series.forEach(function (s) { all = all.concat(s.values || []); });
+    var max = niceMax(maxOf(all));
+    var axis = yAxisPad(cfg.format, max);
+    var svg = frame(el, W, H);
+    var n = series.reduce(function (m, s) { return Math.max(m, (s.values || []).length); }, 0);
+    var labels = labelsFor(cfg, n);
+    var plotW = W - axis.padL - padR, plotH = H - padT - padB;
+    var f = coerceFormat(cfg.format);
+    drawYAxis(svg, axis, W, padR, padT, plotH);
+    var xs = labels.map(function (_, i) { return axis.padL + (n === 1 ? plotW / 2 : (plotW * i) / (n - 1)); });
+    var every = xLabelStep(labels, n > 1 ? plotW / (n - 1) : plotW);
+    labels.forEach(function (label, i) {
+      if ((n - 1 - i) % every === 0) drawXLabel(svg, label, xs[i], H - 10, W, true);
+    });
+    var colors = series.map(function (s, si) {
+      return s.color || (si === 0 ? (cfg.color || accent()) : seriesPalette[(si - 1) % seriesPalette.length]);
+    });
+    series.forEach(function (s, si) {
+      var color = colors[si];
+      var pts = (s.values || []).map(function (v, i) { return [xs[i], padT + plotH - (finite(v) / max) * plotH]; });
+      var d = pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+      svg.appendChild(svgEl("path", { d: d, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round" }));
+      pts.forEach(function (p, i) {
+        var c = svgEl("circle", { cx: p[0], cy: p[1], r: 3.5, fill: color });
+        var t = svgEl("title", {});
+        t.textContent = (s.label ? s.label + " · " : "") + labels[i] + ": " + f(s.values[i]);
+        c.appendChild(t);
+        svg.appendChild(c);
+      });
+    });
+    if (series.length > 1) {
+      legend(el, series.map(function (s, si) { return { label: s.label, color: colors[si] }; }));
+    }
+  }
+
+  // donut(el, {labels:[], values:[], colors?, format?, center?, centerLabel?, legend?})
+  // — donut with a short total in the centre (compact, in the declared unit)
+  // and, with legend: true, the labels and shares listed under it.
+  function donut(el, cfg) {
+    var W = 320, H = 280, cx = W / 2, cy = H / 2, R = 92, r = 58;
+    var svg = frame(el, W, H);
+    // At 100% of a wide container the donut outgrows the height pages give
+    // the box and spills over the next section: keep it at its own size.
+    svg.style.maxWidth = W + "px";
+    svg.style.margin = "0 auto";
+    var values = cfg.values.map(finite);
+    var labels = labelsFor(cfg, values.length);
+    var sum = values.reduce(function (a, b) { return a + b; }, 0);
+    var total = sum || 1;
+    var palette = cfg.colors || [accent()].concat(seriesPalette);
+    // The hover keeps the full value; the centre has room for a short one.
+    var full = coerceFormat(cfg.format);
+    var short = typeof cfg.format === "function" ? full : cfg.format === "brl" ? fmt.brlCompact : fmt.compact;
+    var a0 = -Math.PI / 2;
+    values.forEach(function (v, i) {
+      var a1 = a0 + (v / total) * Math.PI * 2;
+      var large = a1 - a0 > Math.PI ? 1 : 0;
+      var p = ["M", cx + R * Math.cos(a0), cy + R * Math.sin(a0),
+        "A", R, R, 0, large, 1, cx + R * Math.cos(a1), cy + R * Math.sin(a1),
+        "L", cx + r * Math.cos(a1), cy + r * Math.sin(a1),
+        "A", r, r, 0, large, 0, cx + r * Math.cos(a0), cy + r * Math.sin(a0), "Z"].join(" ");
+      var path = svgEl("path", { d: p, fill: palette[i % palette.length] });
+      var t = svgEl("title", {});
+      t.textContent = labels[i] + ": " + full(v) + " (" + fmt.pct(v / total) + ")";
+      path.appendChild(t);
+      svg.appendChild(path);
+      a0 = a1;
+    });
+    // A share chart has no total worth printing: without its own centre text
+    // the caption alone takes the middle.
+    var text = cfg.center != null ? String(cfg.center) : (cfg.format === "pct" ? "" : short(sum));
+    if (text) {
+      var size = text.length > 9 ? 14 : text.length > 7 ? 17 : 20;
+      var center = svgEl("text", { x: cx, y: cfg.centerLabel ? cy + 1 : cy + 6, "text-anchor": "middle", "font-size": size, "font-weight": 650, fill: "currentColor" });
+      center.textContent = text;
+      svg.appendChild(center);
+    }
+    if (cfg.centerLabel) {
+      var cap = svgEl("text", { x: cx, y: text ? cy + 19 : cy + 5, "text-anchor": "middle", "font-size": 11, fill: mutedColor() });
+      cap.textContent = cfg.centerLabel;
+      svg.appendChild(cap);
+    }
+    if (cfg.legend) {
+      legend(el, labels.map(function (label, i) {
+        return { label: label, color: palette[i % palette.length], value: fmt.pct(values[i] / total) };
+      }));
+    }
+  }
+
+  // ---- Page building blocks: what dashboards and small systems kept
+  // re-implementing — a searchable sortable table, a KPI row, tabs, toasts,
+  // dialogs, saved state and mock data. Every call is opt-in, so a page that
+  // brings its own versions keeps them.
+
+  function resolve(target) {
+    return typeof target === "string" ? document.querySelector(target) : target;
+  }
+
+  function node(tag, className, text) {
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text != null) el.textContent = text;
+    return el;
+  }
+
+  function isNumberColumn(col) {
+    return col.align === "right" || col.format === "num" || col.format === "brl" || col.format === "pct";
+  }
+
+  function cellText(col, row) {
+    var value = row[col.key];
+    if (value == null) return "";
+    return col.format ? coerceFormat(col.format)(value) : String(value);
+  }
+
+  function compareValues(a, b) {
+    if (typeof a === "number" && typeof b === "number") return a - b;
+    return String(a == null ? "" : a).localeCompare(String(b == null ? "" : b), "pt-BR", { numeric: true });
+  }
+
+  // table(el, {columns, rows, search?, pageSize?, empty?, onRowClick?}) — a
+  // table.shell-table with sortable headers, an optional search box and
+  // pager. A column is {key, label, format?, align?, sortable? (true),
+  // render?(value, row) returning a Node (data set as text); a returned string
+  // is written with innerHTML, so only for fixed markup with no data}. Plain
+  // values are always set as text.
+  // Returns {setRows, rows}.
+  function table(target, cfg) {
+    var root = resolve(target);
+    var cols = cfg.columns || [];
+    var pageSize = cfg.pageSize || 0;
+    var state = { rows: (cfg.rows || []).slice(), query: "", key: null, dir: 1, page: 0 };
+    root.innerHTML = "";
+    if (cfg.search) {
+      var search = node("input", "input skip-table-search");
+      search.type = "search";
+      search.placeholder = typeof cfg.search === "string" ? cfg.search : "Buscar…";
+      search.setAttribute("aria-label", search.placeholder);
+      search.addEventListener("input", function () {
+        state.query = search.value.trim().toLowerCase();
+        state.page = 0;
+        draw();
+      });
+      root.appendChild(search);
+    }
+    var tableEl = node("table", "shell-table");
+    var headRow = node("tr");
+    var heads = cols.map(function (col) {
+      var th = node("th", isNumberColumn(col) ? "num" : "", col.label == null ? col.key : col.label);
+      th.scope = "col";
+      if (col.sortable !== false) {
+        var toggle = function () {
+          state.dir = state.key === col.key ? -state.dir : 1;
+          state.key = col.key;
+          draw();
+        };
+        th.setAttribute("data-sort", col.key);
+        th.tabIndex = 0;
+        th.addEventListener("click", toggle);
+        th.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+        });
+      }
+      headRow.appendChild(th);
+      return th;
+    });
+    var thead = node("thead");
+    var tbody = node("tbody");
+    var wrap = node("div", "skip-table-wrap");
+    var pager = node("div", "skip-pager");
+    thead.appendChild(headRow);
+    tableEl.appendChild(thead);
+    tableEl.appendChild(tbody);
+    wrap.appendChild(tableEl);
+    root.appendChild(wrap);
+    if (pageSize) root.appendChild(pager);
+
+    function visibleRows() {
+      var rows = state.rows;
+      if (state.query) {
+        rows = rows.filter(function (row) {
+          return cols.some(function (col) { return cellText(col, row).toLowerCase().indexOf(state.query) >= 0; });
+        });
+      }
+      if (state.key) {
+        var key = state.key, dir = state.dir;
+        rows = rows.slice().sort(function (a, b) { return dir * compareValues(a[key], b[key]); });
+      }
+      return rows;
+    }
+
+    function drawRow(row) {
+      var tr = node("tr");
+      cols.forEach(function (col) {
+        var td = node("td", isNumberColumn(col) ? "num" : "");
+        if (!col.render) {
+          td.textContent = cellText(col, row);
+        } else {
+          var content = col.render(row[col.key], row);
+          if (content instanceof Node) td.appendChild(content);
+          else td.innerHTML = content == null ? "" : String(content);
+        }
+        tr.appendChild(td);
+      });
+      // The row stays a row (no role) and takes focus, so a keyboard reaches
+      // the same action; keys pressed on a control inside a cell are its own.
+      if (cfg.onRowClick) {
+        tr.style.cursor = "pointer";
+        tr.tabIndex = 0;
+        tr.addEventListener("click", function () { cfg.onRowClick(row); });
+        tr.addEventListener("keydown", function (e) {
+          if (e.target !== tr || (e.key !== "Enter" && e.key !== " ")) return;
+          e.preventDefault();
+          cfg.onRowClick(row);
+        });
+      }
+      return tr;
+    }
+
+    function pagerButton(label, disabled, step) {
+      var button = node("button", "btn", label);
+      button.type = "button";
+      button.setAttribute("data-variant", "outline");
+      button.setAttribute("data-size", "sm");
+      button.disabled = disabled;
+      button.addEventListener("click", function () { state.page += step; draw(); });
+      return button;
+    }
+
+    function draw() {
+      var rows = visibleRows();
+      heads.forEach(function (th, i) {
+        if (cols[i].key === state.key) th.setAttribute("aria-sort", state.dir > 0 ? "ascending" : "descending");
+        else th.removeAttribute("aria-sort");
+      });
+      var pages = pageSize ? Math.max(1, Math.ceil(rows.length / pageSize)) : 1;
+      state.page = Math.min(state.page, pages - 1);
+      var shown = pageSize ? rows.slice(state.page * pageSize, (state.page + 1) * pageSize) : rows;
+      tbody.innerHTML = "";
+      if (!shown.length) {
+        var empty = node("td", "skip-table-empty", cfg.empty || "Nenhum registro encontrado.");
+        empty.colSpan = cols.length;
+        tbody.appendChild(node("tr")).appendChild(empty);
+      }
+      shown.forEach(function (row) { tbody.appendChild(drawRow(row)); });
+      if (!pageSize) return;
+      pager.innerHTML = "";
+      var from = rows.length ? state.page * pageSize + 1 : 0;
+      pager.appendChild(node("span", "", from + "–" + Math.min(rows.length, (state.page + 1) * pageSize) + " de " + rows.length));
+      var nav = node("div", "row gap-2");
+      nav.appendChild(pagerButton("Anterior", state.page === 0, -1));
+      nav.appendChild(pagerButton("Próxima", state.page >= pages - 1, 1));
+      pager.appendChild(nav);
+    }
+
+    draw();
+    return {
+      setRows: function (rows) { state.rows = rows.slice(); draw(); },
+      rows: visibleRows
+    };
+  }
+
+  // kpis(el, [{label, value, format?, delta?, hint?}]) — KPI cards in a
+  // responsive grid; delta is a fraction (0.12 renders as ▲ 12%).
+  function kpis(target, items) {
+    var root = resolve(target);
+    root.innerHTML = "";
+    root.classList.add("shell-grid");
+    items.forEach(function (item) {
+      var card = node("div", "panel kpi");
+      card.appendChild(node("span", "kpi-label", item.label));
+      // Large money values go compact ("R$ 27,5 mi"): the full amount does
+      // not fit a KPI card at four per row.
+      var kpiFormat = item.format === "brl" && Math.abs(item.value) >= 1e6 ? fmt.brlCompact : (item.format ? coerceFormat(item.format) : null);
+      card.appendChild(node("span", "kpi-value", kpiFormat ? kpiFormat(item.value) : String(item.value)));
+      if (typeof item.delta === "number") {
+        var up = item.delta >= 0;
+        card.appendChild(node("span", "kpi-delta " + (up ? "up" : "down"), (up ? "▲ " : "▼ ") + fmt.pct(Math.abs(item.delta))));
+      }
+      if (item.hint) card.appendChild(node("span", "kpi-label", item.hint));
+      root.appendChild(card);
+    });
+  }
+
+  // badge(text, variant?) — a .badge node for table cells and lists;
+  // variant is "secondary" | "outline" | "destructive" (default: primary).
+  function badge(text, variant) {
+    var el = node("span", "badge", text);
+    if (variant) el.setAttribute("data-variant", variant);
+    return el;
+  }
+
+  // tabs(el) — wires one .tabs block: [role=tab] buttons inside
+  // [role=tablist], each with aria-controls naming its [role=tabpanel].
+  function tabs(target) {
+    var root = resolve(target);
+    var buttons = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
+    function select(chosen) {
+      buttons.forEach(function (b) {
+        var on = b === chosen;
+        b.setAttribute("aria-selected", on ? "true" : "false");
+        b.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(b.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+      });
+    }
+    buttons.forEach(function (b, i) {
+      b.addEventListener("click", function () { select(b); });
+      b.addEventListener("keydown", function (e) {
+        var step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        var next = buttons[(i + step + buttons.length) % buttons.length];
+        next.focus();
+        select(next);
+      });
+    });
+    select(buttons.filter(function (b) { return b.getAttribute("aria-selected") === "true"; })[0] || buttons[0]);
+  }
+
+  // toast(message, {type?: "success" | "error", title?, duration?}) — a
+  // .toast in a shared .toaster at the bottom of the page.
+  function toast(message, opts) {
+    opts = opts || {};
+    var toaster = document.querySelector(".toaster") || document.body.appendChild(node("div", "toaster"));
+    var item = node("div", "toast");
+    item.setAttribute("role", opts.type === "error" ? "alert" : "status");
+    item.setAttribute("aria-hidden", "true");
+    if (opts.type) item.setAttribute("data-type", opts.type);
+    var content = node("div", "toast-content");
+    var section = node("section");
+    if (opts.title) section.appendChild(node("h2", "", opts.title));
+    section.appendChild(node("p", "", message));
+    content.appendChild(section);
+    item.appendChild(content);
+    toaster.appendChild(item);
+    requestAnimationFrame(function () { item.setAttribute("aria-hidden", "false"); });
+    setTimeout(function () {
+      item.setAttribute("aria-hidden", "true");
+      setTimeout(function () { item.remove(); }, 400);
+    }, opts.duration || 3000);
+  }
+
+  // Dialogs are native <dialog class="dialog">: a [data-dialog-open="id"]
+  // anywhere opens one, a [data-dialog-close] inside closes it, and a click on
+  // its backdrop closes it too. Plain dialog.showModal()/close() still work.
+  document.addEventListener("click", function (e) {
+    var target = e.target;
+    if (!(target instanceof Element)) return;
+    var opener = target.closest("[data-dialog-open]");
+    if (opener) {
+      var dialog = document.getElementById(opener.getAttribute("data-dialog-open"));
+      if (dialog && dialog.showModal && !dialog.open) dialog.showModal();
+      return;
+    }
+    var closer = target.closest("[data-dialog-close]");
+    if (closer && closer.closest("dialog")) {
+      closer.closest("dialog").close();
+      return;
+    }
+    if (target.tagName === "DIALOG" && target.classList.contains("dialog") && target.open) target.close();
+  });
+
+  // store(key, fallback) — JSON state in localStorage that never throws (a
+  // private window or a full quota falls back to memory): {get, set, update}.
+  function store(key, fallback) {
+    var memory;
+    // Set while the last write did not reach localStorage: what is stored
+    // there is older than memory until a write goes through again.
+    var unsaved = false;
+    var initial = function () { return fallback === undefined ? undefined : JSON.parse(JSON.stringify(fallback)); };
+    function get() {
+      if (!unsaved) {
+        try {
+          var raw = localStorage.getItem(key);
+          if (raw != null) return JSON.parse(raw);
+        } catch (e) { /* storage unavailable: memory below */ }
+      }
+      return memory !== undefined ? memory : initial();
+    }
+    function set(value) {
+      memory = value;
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        unsaved = false;
+      } catch (e) {
+        unsaved = true;
+      }
+      return value;
+    }
+    return { get: get, set: set, update: function (fn) { return set(fn(get())); } };
+  }
+
+  // mock — seeded random data, so a page asks for 90 days of numbers in one
+  // line instead of writing them out; the same seed gives the same data.
+  var FIRST = ["Ana", "Bruno", "Carla", "Diego", "Eduarda", "Felipe", "Gabriela", "Henrique", "Isabela", "João",
+    "Larissa", "Marcos", "Natália", "Otávio", "Paula", "Rafael", "Sofia", "Thiago", "Vanessa", "Lucas"];
+  var LAST = ["Silva", "Santos", "Oliveira", "Souza", "Pereira", "Costa", "Rodrigues", "Almeida", "Nascimento", "Lima",
+    "Araújo", "Fernandes", "Carvalho", "Gomes", "Martins", "Rocha", "Ribeiro", "Barbosa"];
+  var INITIALS = "ABCDEFGHIJLMNOPRSTV".split("");
+  var CITIES = ["São Paulo, SP", "Rio de Janeiro, RJ", "Belo Horizonte, MG", "Curitiba, PR", "Porto Alegre, RS",
+    "Salvador, BA", "Recife, PE", "Fortaleza, CE", "Brasília, DF", "Goiânia, GO", "Campinas, SP", "Florianópolis, SC",
+    "Manaus, AM", "Belém, PA", "Vitória, ES", "Natal, RN"];
+
+  function createMock(seed) {
+    var state = seed >>> 0;
+    var names = 0;
+    function random() {
+      state = (state + 0x6d2b79f5) >>> 0;
+      var t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    function int(min, max) { return min + Math.floor(random() * (max - min + 1)); }
+    function pick(list) { return list[Math.floor(random() * list.length)]; }
+    var mock = {
+      seed: function (value) { state = value >>> 0; names = 0; return mock; },
+      random: random,
+      int: int,
+      float: function (min, max, decimals) {
+        var factor = Math.pow(10, decimals == null ? 2 : decimals);
+        return Math.round((min + random() * (max - min)) * factor) / factor;
+      },
+      pick: pick,
+      chance: function (p) { return random() < p; },
+      // There are 360 first/last pairs. A page that draws until the name is
+      // new (do { … } while (used.has(name))) froze the tab past them, so
+      // later draws widen the space: a second surname after 200 (6,480), a
+      // middle initial after 4,000.
+      name: function () {
+        names++;
+        var middle = names > 4000 ? pick(INITIALS) + ". " : "";
+        return pick(FIRST) + " " + middle + (names > 200 ? pick(LAST) + " " : "") + pick(LAST);
+      },
+      city: function () { return pick(CITIES); },
+      // series(n, {start, trend, noise, min, decimals}) — a walk: each value
+      // moves by trend (fraction per step) plus up to ±noise of itself.
+      series: function (n, opts) {
+        opts = opts || {};
+        var value = opts.start == null ? 100 : opts.start;
+        var factor = Math.pow(10, opts.decimals || 0);
+        var out = [];
+        for (var i = 0; i < n; i++) {
+          out.push(Math.max(opts.min == null ? 0 : opts.min, Math.round(value * factor) / factor));
+          value = value * (1 + (opts.trend || 0)) * (1 + (random() * 2 - 1) * (opts.noise == null ? 0.08 : opts.noise));
+        }
+        return out;
+      },
+      // dates(n, {end?, step?: "day" | "week" | "month"}) — ISO dates
+      // (YYYY-MM-DD), oldest first, ending at end (default: today).
+      dates: function (n, opts) {
+        opts = opts || {};
+        var end = opts.end ? new Date(opts.end) : new Date();
+        var out = [];
+        for (var i = n - 1; i >= 0; i--) {
+          var d = new Date(end.getTime());
+          if (opts.step === "month") d.setMonth(d.getMonth() - i);
+          else d.setDate(d.getDate() - i * (opts.step === "week" ? 7 : 1));
+          out.push(d.toISOString().slice(0, 10));
+        }
+        return out;
+      },
+      // rows(n, spec) — n objects; each spec value is a function(i), a list
+      // to pick from, or a constant.
+      rows: function (n, spec) {
+        var out = [];
+        for (var i = 0; i < n; i++) {
+          var row = {};
+          for (var key in spec) {
+            var value = spec[key];
+            row[key] = typeof value === "function" ? value(i) : Array.isArray(value) ? pick(value) : value;
+          }
+          out.push(row);
+        }
+        return out;
+      }
+    };
+    return mock;
+  }
+
+  window.skipShell = { fmt: fmt };
+  window.skipChart = { bar: bar, line: line, donut: donut };
+  window.skipUI = { table: table, kpis: kpis, badge: badge, tabs: tabs, toast: toast };
+  window.skipStore = store;
+  window.skipMock = createMock(20261022);
+})();
+
+</script>
+<style>
+:root {
+--accent: #1E6FD9;
+--accent-contrast: #ffffff;
+--navy: #12263A;
+--bg-app: #F5F6F8;
+--line: #E3E7ED;
+--muted: #6B7785;
+--green: #1F9D6B;
+--red: #C0392B;
+--amber: #E8A33D;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+margin: 0;
+background: var(--bg-app);
+color: var(--navy);
+font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+font-variant-numeric: tabular-nums;
+}
+.num { font-variant-numeric: tabular-nums; }
+.top-bar {
+background: var(--navy);
+color: #fff;
+height: 44px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 0 20px;
+font-size: 14px;
+position: sticky;
+top: 0;
+z-index: 30;
+}
+.top-bar .brand { font-weight: 600; }
+.top-bar .brand span { opacity: .7; font-weight: 400; }
+.top-bar .product { font-weight: 600; letter-spacing: .02em; }
+.filter-bar {
+background: #fff;
+border-bottom: 1px solid var(--line);
+padding: 10px 20px;
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+}
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill {
+background: #EEF2F7;
+color: var(--navy);
+border: 1px solid var(--line);
+border-radius: 999px;
+padding: 4px 12px;
+font-size: 12px;
+font-weight: 500;
+}
+.layout {
+display: grid;
+grid-template-columns: 240px 1fr;
+min-height: calc(100vh - 44px - 58px);
+}
+.sidebar {
+background: #fff;
+border-right: 1px solid var(--line);
+padding: 14px 10px;
+position: sticky;
+top: 44px;
+height: calc(100vh - 44px);
+overflow-y: auto;
+}
+.nav-label {
+font-size: 11px;
+letter-spacing: .06em;
+text-transform: uppercase;
+color: var(--muted);
+padding: 6px 10px;
+}
+.nav-item {
+width: 100%;
+display: flex;
+align-items: center;
+gap: 10px;
+background: none;
+border: 0;
+border-left: 3px solid transparent;
+padding: 8px 10px;
+font: inherit;
+font-size: 13px;
+color: var(--navy);
+text-align: left;
+cursor: pointer;
+border-radius: 6px;
+transition: background 150ms ease, border-color 150ms ease;
+}
+.nav-item:hover { background: #F0F4FA; }
+.nav-item.active {
+background: #EAF2FD;
+border-left-color: var(--accent);
+font-weight: 600;
+color: var(--navy);
+}
+.nav-num {
+width: 22px; height: 22px; border-radius: 50%;
+background: var(--navy); color: #fff;
+font-size: 11px; display: inline-flex; align-items: center; justify-content: center;
+flex-shrink: 0;
+}
+.nav-item.active .nav-num { background: var(--accent); }
+.main { padding: 20px 24px 32px; min-width: 0; }
+.screen { display: none; animation: fade 150ms ease; }
+.screen.active { display: block; }
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.screen-head {
+display: flex; justify-content: space-between; align-items: flex-end;
+flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+}
+.screen-title { font-size: 22px; font-weight: 600; margin: 0; color: var(--navy); }
+.screen-meta { font-size: 12px; color: var(--muted); }
+.card {
+background: #fff;
+border: 1px solid var(--line);
+border-radius: 10px;
+padding: 16px;
+box-shadow: 0 1px 2px rgba(18,38,58,.04);
+min-width: 0;
+}
+.card-title { font-size: 14px; font-weight: 600; margin: 0 0 2px; }
+.card-sub { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+.label {
+font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+}
+.big-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 16px; }
+.big-total .n { font-size: 40px; font-weight: 600; line-height: 1; }
+.big-total .v { font-size: 16px; color: var(--muted); }
+.grid { display: grid; gap: 12px; }
+.g-6 { grid-template-columns: repeat(6, minmax(0,1fr)); }
+.g-5 { grid-template-columns: repeat(5, minmax(0,1fr)); }
+.g-4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+.g-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.g-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.kpi-value { font-size: 26px; font-weight: 600; margin-top: 6px; }
+.kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.stage-card .stage-n { font-size: 32px; font-weight: 600; margin-top: 4px; }
+.stage-card .stage-desc { font-size: 12px; color: var(--muted); margin-top: 2px; min-height: 30px; }
+.stage-card .stage-pct { font-size: 20px; font-weight: 600; margin-top: 8px; }
+.stage-card .stage-pct-lbl { font-size: 11px; color: var(--muted); }
+.stage-card .stage-val { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.note { font-size: 12px; color: var(--muted); margin-top: 14px; line-height: 1.5; }
+.bar-row { display: grid; grid-template-columns: 170px 1fr 120px; gap: 10px; align-items: center; padding: 6px 0; font-size: 13px; }
+.fn-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.fn-stage { display: flex; flex-direction: column; gap: 5px; }
+.fn-line { display: grid; grid-template-columns: minmax(0,1fr) 300px minmax(0,1fr); row-gap: 5px; align-items: center; }
+.fn-lbl { padding-right: 16px; text-align: right; font-size: 12px; font-weight: 600; color: #12263A; line-height: 1.25; }
+.fn-lbl .fn-leg { display: block; font-size: 10px; font-weight: 500; color: #6B7785; margin-top: 3px; }
+.fn-lbl .fn-leg span { display: inline-block; width: 7px; height: 7px; margin-right: 5px; vertical-align: middle; }
+.fn-track { width: 300px; height: 30px; display: flex; }
+.fn-seg-bar { height: 100%; }
+.fn-band { width: 100%; height: 100%; }
+.fn-num { padding-left: 16px; font-size: 14px; font-weight: 700; color: #12263A; font-variant-numeric: tabular-nums; }
+.fn-num small { font-size: 11px; font-weight: 500; color: #6B7785; margin-left: 4px; }
+.fn-line.red .fn-lbl, .fn-line.red .fn-num { color: #C0392B; }
+.fn-line.red .fn-num small { color: #6B7785; }
+.fn-line.red .fn-lbl { color: #C0392B; }
+.fn-legend-row { display: flex; flex-wrap: wrap; gap: 12px; font-size: 10px; color: #6B7785; margin: 4px 0 10px; }
+.fn-legend-row i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; vertical-align: middle; }
+@media (max-width: 860px) {
+.fn-line { grid-template-columns: minmax(0,1fr) 140px minmax(0,1fr); }
+.fn-track { width: 140px; height: 22px; }
+.fn-lbl { font-size: 10px; }
+.fn-num { font-size: 12px; }
+.fn-num small { font-size: 10px; }
+}
+.fn-note-box { font-size: 11px; color: var(--muted); background: #F5F6F8; border-left: 3px solid #1E6FD9; padding: 10px 12px; margin-top: 12px; line-height: 1.5; }
+.fn-title { font-size: 13px; font-weight: 600; color: var(--navy); margin: 0; }
+.fn-legend { font-size: 11px; font-style: italic; color: var(--muted); margin: 2px 0 12px; line-height: 1.4; }
+.fn-row { display: grid; grid-template-columns: 38% 1fr 22%; align-items: center; gap: 8px; padding: 3px 0; }
+.fn-label { text-align: right; font-size: 12px; color: var(--navy); }
+.fn-label.sub { padding-right: 0; font-size: 11px; color: var(--muted); }
+.fn-area { display: flex; justify-content: center; min-width: 0; }
+.fn-bar { height: 26px; border-radius: 3px; transition: width 300ms ease; }
+.fn-bar.sub { height: 16px; }
+.fn-val { text-align: left; font-size: 13px; font-weight: 600; color: var(--navy); font-variant-numeric: tabular-nums; }
+.fn-val small { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+.fn-row.red .fn-label, .fn-row.red .fn-val { color: var(--red); }
+.fn-note { font-size: 12px; color: var(--muted); margin-top: 14px; line-height: 1.5; }
+.fn-seg { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 4px; font-size: 12px; color: var(--muted); }
+@media (max-width: 860px) { .fn-wrap { grid-template-columns: 1fr; } }
+.bar-track { background: #EEF2F7; height: 14px; border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width 300ms ease; }
+.bar-fill.red { background: var(--red); }
+.bar-val { text-align: right; font-variant-numeric: tabular-nums; }
+.bar-val small { color: var(--muted); display: block; font-size: 11px; }
+.toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.toggle button {
+background: #fff; border: 0; padding: 6px 12px; font: inherit; font-size: 12px; cursor: pointer; color: var(--navy);
+}
+.toggle button.on { background: var(--navy); color: #fff; }
+.unavail {
+border: 2px dashed var(--amber);
+border-radius: 10px;
+background: #FFFBF2;
+padding: 18px;
+display: flex; gap: 14px; align-items: flex-start;
+}
+.unavail .ico {
+width: 32px; height: 32px; border-radius: 50%;
+background: var(--amber); color: #fff; font-weight: 700;
+display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.unavail h4 { margin: 0 0 4px; font-size: 14px; color: var(--navy); }
+.unavail p { margin: 0; font-size: 12px; color: #4A5565; line-height: 1.5; }
+.dash-bar { display: flex; height: 22px; border-radius: 4px; overflow: hidden; margin-top: 8px; }
+.dash-bar div { height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+table.bi { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.bi th {
+text-align: left; font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+color: var(--muted); font-weight: 600; padding: 8px 8px; border-bottom: 1px solid var(--line);
+}
+table.bi td { padding: 8px; border-bottom: 1px solid #F0F2F5; }
+table.bi td.r, table.bi th.r { text-align: right; font-variant-numeric: tabular-nums; }
+table.bi tr.hl td { color: var(--red); font-weight: 600; }
+.pill-red { background: #FDECEA; color: var(--red); border-color: #F5C6C0; }
+.pill-green { background: #E7F6EF; color: var(--green); border-color: #B9E5D0; }
+.pill-amber { background: #FDF3E1; color: #8A5A10; border-color: #F3D9A4; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-sm { font-size: 12px; padding: 6px 12px; }
+.vbar { display: flex; align-items: flex-end; gap: 14px; height: 180px; padding-top: 10px; }
+.vbar .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.vbar .fill { width: 100%; background: var(--accent); border-radius: 6px 6px 0 0; }
+.vbar .cap { font-size: 12px; margin-top: 6px; color: var(--muted); text-align: center; }
+.vbar .vv { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+.stacked-row { display: grid; grid-template-columns: 170px 1fr; gap: 10px; align-items: center; padding: 6px 0; font-size: 13px; }
+.stacked { display: flex; height: 18px; border-radius: 4px; overflow: hidden; background: #EEF2F7; }
+.stacked div { height: 100%; }
+.flow-steps { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.flow-step { background: #EEF2F7; border-radius: 8px; padding: 8px 12px; font-size: 12px; }
+.flow-step b { display: block; font-size: 16px; }
+.meth-block { margin-bottom: 14px; }
+.meth-block h4 { margin: 0 0 4px; font-size: 13px; letter-spacing: .04em; color: var(--accent); }
+.meth-block p, .meth-block li { font-size: 13px; line-height: 1.6; margin: 0; color: #2B3A4D; }
+.meth-block ul { margin: 4px 0 0 18px; padding: 0; }
+.menu-toggle { display: none; }
+.tbl-wrap { overflow-x: auto; }
+.toast-hidden { display: none; }
+textarea.clip-fallback { position: fixed; top: -1000px; left: -1000px; }
+@media (max-width: 1100px) {
+.g-6 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.g-5 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.g-4 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 860px) {
+.layout { grid-template-columns: 1fr; }
+.sidebar {
+position: sticky; top: 44px; height: auto; max-height: none;
+border-right: 0; border-bottom: 1px solid var(--line);
+padding: 8px; overflow-x: auto; white-space: nowrap; z-index: 20;
+}
+.sidebar .nav-label { display: none; }
+.sidebar .nav-list { display: flex; gap: 6px; }
+.nav-item { width: auto; border-left: 0; border-bottom: 3px solid transparent; flex-shrink: 0; }
+.nav-item.active { border-left: 0; border-bottom-color: var(--accent); }
+.g-3, .g-2 { grid-template-columns: 1fr; }
+.g-4, .g-5, .g-6 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.bar-row { grid-template-columns: 110px 1fr 90px; }
+.stacked-row { grid-template-columns: 110px 1fr; }
+}
+@media (max-width: 520px) {
+.g-4, .g-5, .g-6 { grid-template-columns: 1fr; }
+.top-bar { font-size: 12px; }
+}
+@media print {
+.top-bar, .sidebar, .filter-bar .actions, .screen-actions, .no-print { display: none !important; }
+body { background: #fff; }
+.layout { display: block; }
+.main { padding: 0; }
+.screen { display: block !important; page-break-after: always; animation: none; }
+.card { box-shadow: none; border-color: #bbb; }
+}
+</style>
+</head>
+<body>
+
+<header class="top-bar">
+<div class="brand">Banco Omni <span>· MIS Parcerias &amp; Growth</span></div>
+<div class="product">Refi Digital</div>
+</header>
+
+<div class="filter-bar">
+<div class="pills">
+<span class="pill">Período: 29/09/2026 – 04/12/2026</span>
+<span class="pill">Origem: Marketplace 987</span>
+<span class="pill">Base: 5.910 fichas</span>
+<span class="pill">Excluídos (teste): 21</span>
+</div>
+<div class="actions no-print">
+<button class="btn" data-variant="outline" data-size="sm" id="btnDownload">Baixar JSON</button>
+<button class="btn" data-variant="secondary" data-size="sm" id="btnCopy">Copiar JSON</button>
+</div>
+</div>
+
+<div class="layout">
+<aside class="sidebar no-print">
+<div class="nav-label">Telas</div>
+<nav class="nav-list" id="nav"></nav>
+</aside>
+
+<main class="main" id="main"></main>
+</div>
+
+<footer class="shell-footer" style="padding:14px 24px;font-size:12px;color:#6B7785;border-top:1px solid #E3E7ED;background:#fff;">
+Banco Omni · OMNIFINANCEIRA · Dados de base real de produção, recorte Marketplace 987 · Atualizado em 04/12/2026
+</footer>
+
+<script>
+const DATA = {
+meta: {
+titulo: "OMNIFINANCEIRA · BI de Crédito com Garantia de Veículo",
+empresa: "Banco Omni · MIS Parcerias & Growth",
+produto: "Refi Digital",
+periodo: "29/09/2026 – 04/12/2026",
+origem: "Marketplace 987",
+base: 5910,
+excluidos: 21,
+ultimaMovimentacao: "04/12/2026"
+},
+global: {
+leads: { qtd: 5910, valor: 103645279.5 },
+aprovadosCredito: { qtd: 152, valor: 2285963.5 },
+ganhos: { qtd: 4, valor: 56355.5 },
+concretizacao: 0.0257,
+efetividade: 0.0007,
+ticketMedio: 14088.88
+},
+funil: {
+etapas: [
+{ id: "leads", nome: "Leads Recebidos", todos: 5910, leve: 4196, moto: 1714, pctLeads: "100%", avanco: "100%" },
+{ id: "credito", nome: "Crédito Aprovado", todos: 152, leve: 106, moto: 46, pctLeads: "2,57%", avanco: "2,6% dos leads" },
+{ id: "automatico", nome: "Automático", todos: 105, leve: 72, moto: 33, pctLeads: "1,78%", avanco: "69,1% dos aprovados" },
+{ id: "mesa", nome: "Mesa de Crédito", todos: 47, leve: 240, moto: 69, pctLeads: "0,80%", avanco: "30,9% dos aprovados", nota: "No modo segmentado, Mesa de Crédito representa todas as jornadas que passaram pela etapa (não apenas as aprovadas)." },
+{ id: "oferta", nome: "Oferta Aceita", todos: 24, leve: 15, moto: 9, pctLeads: "0,41%", avanco: "15,8%", destaque: true },
+{ id: "reconhecimento", nome: "Reconhecimento Aprovado", todos: 14, leve: 8, moto: 6, pctLeads: "0,24%", avanco: "58,3%" },
+{ id: "vistoria", nome: "Vistoria Aprovada", todos: 5, leve: 4, moto: 1, pctLeads: "0,08%", avanco: "35,7%" },
+{ id: "documentacao", nome: "Documentação Aprovada", todos: 4, leve: 3, moto: 1, pctLeads: "0,07%", avanco: "80,0%" },
+{ id: "contrato", nome: "Contrato Assinado", todos: 4, leve: 3, moto: 1, pctLeads: "0,07%", avanco: "100,0%" },
+{ id: "desembolso", nome: "Desembolso", todos: 4, leve: 3, moto: 1, pctLeads: "0,07%", avanco: "100,0%" }
+]
+},
+decisaoCredito: {
+total: { qtd: 5910, valor: 103645279.5 },
+mesa: {
+qtd: 309, pctLeads: "5,2%", valor: 5145735.5,
+caixas: [
+{ nome: "Aprovados", qtd: 47, pct: "15,2% do caminho", valor: 757257.5 },
+{ nome: "Parados na Esteira", qtd: 236, pct: "76,4%", valor: 3989302.0 },
+{ nome: "Negados", qtd: 14, pct: "4,5%" },
+{ nome: "Desistentes", qtd: 11, pct: "3,6%" },
+{ nome: "Interferência Humana SDR", qtd: 1, pct: "0,3%" }
+]
+},
+esteira: {
+qtd: 5601, pctLeads: "94,8%",
+caixas: [
+{ nome: "Aprovados", qtd: 105, pct: "1,9% do caminho", valor: 1528706.0 },
+{ nome: "Parados na Esteira", qtd: 82, pct: "1,5%", valor: 1384918.0 },
+{ nome: "Negados", qtd: 5404, pct: "96,5%" },
+{ nome: "Sem classificação", qtd: 10, pct: "0,2%" }
+]
+},
+nota: "A esteira automatizada concentra 96,5% das negativas e reprova quase tudo que decide. A Mesa de Crédito, quando acionada, aprova 15,2%."
+},
+aceite: {
+total: { qtd: 152, valor: 2285963.5 },
+caixas: [
+{ nome: "Aceitas", qtd: 24, pct: "15,8% do total de ofertas", valor: 288540.5 },
+{ nome: "Parados na Esteira", qtd: 107, pct: "70,4%", valor: 1650561.5 },
+{ nome: "Negados", qtd: 7, pct: "4,6%" },
+{ nome: "Desistentes", qtd: 14, pct: "9,2%" }
+],
+nota: "5 jornadas retornaram do Reconhecimento para o Aceite da Oferta. Elas aparecem aqui entre as aceitas e, no painel de Parados na Esteira, como paradas no Aceite."
+},
+reconhecimento: {
+total: { qtd: 24, valor: 288540.5 },
+caixas: [
+{ nome: "Aprovados", qtd: 14, pct: "58,3% do total da etapa", valor: 178132.5 },
+{ nome: "Parados na Esteira", qtd: 3, pct: "12,5%", valor: 26248.5 },
+{ nome: "Negados", qtd: 1, pct: "4,2%" },
+{ nome: "Interferência Humana SDR", qtd: 1, pct: "4,2%" },
+{ nome: "Retorno de etapa", qtd: 5, pct: "20,8%" }
+],
+nota: "5 jornadas voltaram desta etapa para o Aceite da Oferta e seguem em aberto. É inconsistência de trilha (rollback), não ausência de dado."
+},
+vistoria: {
+total: { qtd: 14, valor: 178132.5 },
+caixas: [
+{ nome: "Aprovados", qtd: 5, pct: "35,7%", valor: 66355.5 },
+{ nome: "Parados na Esteira", qtd: 7, pct: "50,0%", valor: 88282.0 },
+{ nome: "Negados", qtd: 2, pct: "14,3%", valor: 23495.0 }
+],
+nota: "A vistoria concentra a maior proporção de jornadas paradas entre as etapas finais: metade do que entra fica sem resposta."
+},
+documentacao: {
+total: { qtd: 5, valor: 66355.5 },
+caixas: [
+{ nome: "Aprovados", qtd: 4, pct: "80,0%", valor: 56355.5 },
+{ nome: "Parados na Esteira", qtd: 0, pct: "0,0%" },
+{ nome: "Negados", qtd: 1, pct: "20,0%", valor: 10000.0 }
+]
+},
+contrato: {
+total: { qtd: 4, valor: 56355.5 },
+caixas: [
+{ nome: "Avançaram para Ganho", qtd: 4, pct: "100,0%", valor: 56355.5 },
+{ nome: "Parados", qtd: 0 },
+{ nome: "Negados", qtd: 0 },
+{ nome: "Desistentes", qtd: 0 }
+],
+nota: "A assinatura e o pagamento são executados no processo do parceiro de negócio. A base registra apenas o retorno de contrato assinado e pagamento realizado, que não são utilizados neste BI. O que se mede aqui é o avanço da jornada até a etapa Ganho."
+},
+desembolso: {
+texto: "O desembolso ocorre no processo de um parceiro de negócio. A base registra somente o retorno de contrato assinado e pagamento realizado, campos que não são usados neste BI. Não há etapa de desembolso na jornada: o fim da esteira é a etapa Contrato, que leva a Ganho.",
+ganhos: 4,
+valorAprovado: 56355.5
+},
+desistencias: {
+total: 25, pctLeads: "0,4%",
+porEtapa: [
+{ nome: "Mesa de Crédito", qtd: 11, pct: "44,0%" },
+{ nome: "Aceite da Oferta", qtd: 14, pct: "56,0%" },
+{ nome: "Análise de Crédito", qtd: 0 },
+{ nome: "Reconhecimento", qtd: 0 },
+{ nome: "Vistoria", qtd: 0 },
+{ nome: "Documentação", qtd: 0 },
+{ nome: "Contrato", qtd: 0 }
+],
+nota: "Desistência é lida pelo motivo de encerramento 7 (Desistência pelo Cliente), que só existe a partir da Mesa de Crédito.",
+ressalva: "A base identifica que houve desistência e em qual etapa, mas não registra o motivo declarado pelo cliente."
+},
+negativas: {
+total: 5429, pctLeads: "91,9%", interferenciaSDR: 2,
+porEtapa: [
+{ nome: "Análise de Crédito", qtd: 5404, pct: "99,5%" },
+{ nome: "Mesa de Crédito", qtd: 14, pct: "0,3%" },
+{ nome: "Aceite da Oferta", qtd: 7, pct: "0,1%" },
+{ nome: "Vistoria", qtd: 2, pct: "0,04%" },
+{ nome: "Reconhecimento", qtd: 1, pct: "0,02%" },
+{ nome: "Documentos", qtd: 1, pct: "0,02%" },
+{ nome: "Contrato", qtd: 0, pct: "0%" }
+],
+nota: "A negativa é classificada apenas por etapa de encerramento. Não existe taxonomia de motivo (perfil, restritivos, comprometimento de renda) na base."
+},
+parados: {
+total: 440, pctLeads: "7,45%", valor: 7201658.5,
+tabela: [
+{ etapa: "Análise de Crédito", qtd: 82, pct: "18,6%", media: "33,8", mediana: "35,0", max: "65", valor: 1384918.0 },
+{ etapa: "Mesa de Crédito", qtd: 236, pct: "53,6%", media: "24,1", mediana: "22,0", max: "59", valor: 3989302.0 },
+{ etapa: "Aceite da Oferta", qtd: 112, pct: "25,5%", media: "23,9", mediana: "22,0", max: "66", valor: 1712908.0 },
+{ etapa: "Reconhecimento", qtd: 3, pct: "0,7%", media: "17,0", mediana: "16,0", max: "35", valor: 26248.5 },
+{ etapa: "Vistoria", qtd: 7, pct: "1,6%", media: "20,9", mediana: "14,0", max: "57", valor: 88282.0 },
+{ etapa: "Documentos", qtd: 0, pct: "0,0%", media: "—", mediana: "—", max: "—", valor: 0 },
+{ etapa: "Contrato", qtd: 0, pct: "0,0%", media: "—", mediana: "—", max: "—", valor: 0 }
+],
+faixas: [
+{ etapa: "Análise de Crédito", f: [2, 3, 22, 55] },
+{ etapa: "Mesa de Crédito", f: [30, 49, 83, 74] },
+{ etapa: "Aceite da Oferta", f: [13, 17, 50, 27] },
+{ etapa: "Reconhecimento", f: [1, 0, 1, 1] },
+{ etapa: "Vistoria", f: [1, 3, 1, 2] }
+],
+destaques: [
+"236 parados na Mesa de Crédito — 53,6% da fila",
+"220 de 435 parados têm valor acima da mediana da carteira (R$ 13.846,00)"
+],
+nota: "A distribuição por faixa de dias considera 107 jornadas no Aceite; as 5 em retorno de etapa não entram nessa quebra."
+},
+tempoEtapa: {
+titulo: "Tempo entre entrada e saída da etapa (etapas concluídas)",
+linhas: [
+{ etapa: "Análise de Crédito", registros: 5828, media: "0,00", mediana: "0,00", max: "0,01" },
+{ etapa: "Mesa de Crédito", registros: 73, media: "0,37", mediana: "0,01", max: "5,81" },
+{ etapa: "Aceite da Oferta", registros: 60, media: "0,68", mediana: "0,02", max: "13,56" },
+{ etapa: "Reconhecimento", registros: 21, media: "3,40", mediana: "0,03", max: "48,78" },
+{ etapa: "Vistoria", registros: 7, media: "1,09", mediana: "0,08", max: "4,36" },
+{ etapa: "Documentos", registros: 8, media: "0,20", mediana: "0,13", max: "0,56" },
+{ etapa: "Contrato", registros: 4, media: "0,81", mediana: "0,10", max: "3,03" }
+],
+nota: "Quando a etapa é trabalhada, ela fecha em menos de um dia. O problema não é tempo de processamento: é fila que não é atendida. A Análise de Crédito fecha 5.828 registros com média de 0,00 dia — decisão automática, praticamente instantânea."
+},
+veiculo: {
+linhas: [
+{ tipo: "Veículo Leve", jornadas: 4196, pct: "71,0%", valor: 90333424.0, aceite: 106, reconhecimento: 15, contrato: 3, ganho: 3, perdidas: 3865, conv: "2,53%", convQtd: 106 },
+{ tipo: "Moto", jornadas: 1714, pct: "29,0%", valor: 13311855.5, aceite: 46, reconhecimento: 9, contrato: 1, ganho: 1, perdidas: 1601, conv: "2,68%", convQtd: 46 },
+{ tipo: "Pesado", jornadas: 0, pct: "0,0%", valor: 0, aceite: 0, reconhecimento: 0, contrato: 0, ganho: 0, perdidas: 0, conv: "0,00%", convQtd: 0 }
+],
+nota: "Não há registro de veículo pesado na base filtrada. A grafia da coluna traz 'VEÍCULO LEVE' e 'MOTO'; a normalização aplica maiúsculas e remove acentos."
+},
+metodologia: {
+fonte: "Arquivo OMNIFINANCEIRA-Dados.xlsx, abas HSFA_OPORTUNIDADE, BPM_EXEC, BPM_EXEC_STATUS, BPM_STEP, HSFA_MOTIVOENCERRAMENTO.",
+recorte: "DS_MARKETPLACE_ID = 987. Foram excluídas 21 fichas do marketplace 123 (teste). Período de 29/09/2026 a 04/12/2026.",
+relacionamentos: "Oportunidade 1:1 jornada; jornada 1:N etapas. 5.910 jornadas válidas.",
+valor: "VL_TOTAL é gravado como texto com ponto decimal e foi convertido para número. Soma R$ 103.645.279,50; média R$ 17.537,27; mediana R$ 13.846,00; mínimo R$ 1.582,50; máximo R$ 183.186,00.",
+definicoes: [
+"Status final pela etapa do registro mais recente (1 Em andamento, 2 Perdido, 3 Ganho).",
+"Etapa atual = registro mais recente.",
+"Etapa de perda = última etapa positiva antes de Perdido.",
+"Parado = status Em andamento na etapa atual.",
+"Aprovado = jornada que chegou a etapa posterior na sequência."
+],
+limitacoes: [
+"Motivo de negativa não existe na base.",
+"Motivo de desistência não é detalhado.",
+"16 jornadas têm registros repetidos na mesma etapa (24 registros extras, 20 deles no Aceite da Oferta).",
+"5 jornadas retornaram do Reconhecimento para o Aceite.",
+"10 jornadas perdidas sem motivo de encerramento.",
+"nr_sla_total desconsiderado por orientação.",
+"Contrato e desembolso fora do escopo por serem processo de parceiro."
+],
+nota: "Os números são de base real de produção e servem para evidenciar o problema da política de crédito."
+},
+limitacoes: [
+"Motivo de negativa não existe na base.",
+"Motivo de desistência não é detalhado.",
+"16 jornadas têm registros repetidos na mesma etapa (24 registros extras, 20 deles no Aceite da Oferta).",
+"5 jornadas retornaram do Reconhecimento para o Aceite.",
+"10 jornadas perdidas sem motivo de encerramento.",
+"nr_sla_total desconsiderado por orientação.",
+"Contrato e desembolso fora do escopo por serem processo de parceiro."
+]
+};
+window.OMNI_DATA = DATA;
+
+const FUNIL_DATA = {
+avanco: {
+todos: [
+{ rotulo: "Leads Recebidos", valor: 5910, percentual: null, destaque: false },
+{ rotulo: "Crédito Aprovado", valor: 152, percentual: "2,57%", destaque: false, subdivisao: { automatico: { valor: 105, percentual: "69,1%", fracao: 0.691 }, mesa: { valor: 47, percentual: "30,9%", fracao: 0.309 } } },
+{ rotulo: "Oferta Aceita", valor: 24, percentual: "15,8%", destaque: true },
+{ rotulo: "Reconhecimento Aprovado", valor: 14, percentual: "58,3%", destaque: false },
+{ rotulo: "Vistoria Aprovada", valor: 5, percentual: "35,7%", destaque: false },
+{ rotulo: "Documentação Aprovada", valor: 4, percentual: "80,0%", destaque: false },
+{ rotulo: "Contrato Assinado", valor: 4, percentual: "100,0%", destaque: false },
+{ rotulo: "Desembolso", valor: 4, percentual: "100,0%", destaque: false }
+],
+leve: [
+{ rotulo: "Leads Recebidos", valor: 4196, percentual: null, destaque: false },
+{ rotulo: "Crédito Aprovado", valor: 106, percentual: "2,53%", destaque: false, subdivisao: { automatico: { valor: 72, percentual: "67,9%", fracao: 0.679 }, mesa: { valor: 34, percentual: "32,1%", fracao: 0.321 } } },
+{ rotulo: "Oferta Aceita", valor: 15, percentual: "14,2%", destaque: true },
+{ rotulo: "Reconhecimento Aprovado", valor: 8, percentual: "53,3%", destaque: false },
+{ rotulo: "Vistoria Aprovada", valor: 4, percentual: "50,0%", destaque: false },
+{ rotulo: "Documentação Aprovada", valor: 3, percentual: "75,0%", destaque: false },
+{ rotulo: "Contrato Assinado", valor: 3, percentual: "100,0%", destaque: false },
+{ rotulo: "Desembolso", valor: 3, percentual: "100,0%", destaque: false }
+],
+moto: [
+{ rotulo: "Leads Recebidos", valor: 1714, percentual: null, destaque: false },
+{ rotulo: "Crédito Aprovado", valor: 46, percentual: "2,68%", destaque: false, subdivisao: { automatico: { valor: 33, percentual: "71,7%", fracao: 0.717 }, mesa: { valor: 13, percentual: "28,3%", fracao: 0.283 } } },
+{ rotulo: "Oferta Aceita", valor: 9, percentual: "19,6%", destaque: false },
+{ rotulo: "Reconhecimento Aprovado", valor: 6, percentual: "66,7%", destaque: false },
+{ rotulo: "Vistoria Aprovada", valor: 1, percentual: "16,7%", destaque: true },
+{ rotulo: "Documentação Aprovada", valor: 1, percentual: "100,0%", destaque: false },
+{ rotulo: "Contrato Assinado", valor: 1, percentual: "100,0%", destaque: false },
+{ rotulo: "Desembolso", valor: 1, percentual: "100,0%", destaque: false }
+]
+},
+entrada: {
+todos: [
+{ rotulo: "Leads Recebidos", valor: 5910, percentual: "100%", destaque: false },
+{ rotulo: "Crédito Aprovado", valor: 152, percentual: "2,57%", destaque: false, subdivisao: { automatico: { valor: 105, percentual: "69,1%", fracao: 0.691 }, mesa: { valor: 47, percentual: "30,9%", fracao: 0.309 } } },
+{ rotulo: "Oferta Aceita", valor: 24, percentual: "0,41%", destaque: false },
+{ rotulo: "Reconhecimento Aprovado", valor: 14, percentual: "0,24%", destaque: false },
+{ rotulo: "Vistoria Aprovada", valor: 5, percentual: "0,08%", destaque: false },
+{ rotulo: "Documentação Aprovada", valor: 4, percentual: "0,07%", destaque: false },
+{ rotulo: "Contrato Assinado", valor: 4, percentual: "0,07%", destaque: false },
+{ rotulo: "Desembolso", valor: 4, percentual: "0,07%", destaque: false }
+],
+leve: [
+{ rotulo: "Leads Recebidos", valor: 4196, percentual: "100%", destaque: false },
+{ rotulo: "Crédito Aprovado", valor: 106, percentual: "2,53%", destaque: false, subdivisao: { automatico: { valor: 72, percentual: "67,9%", fracao: 0.679 }, mesa: { valor: 34, percentual: "32,1%", fracao: 0.321 } } },
+{ rotulo: "Oferta Aceita", valor: 15, percentual: "0,36%", destaque: false },
+{ rotulo: "Reconhecimento Aprovado", valor: 8, percentual: "0,19%", destaque: false },
+{ rotulo: "Vistoria Aprovada", valor: 4, percentual: "0,10%", destaque: false },
+{ rotulo: "Documentação Aprovada", valor: 3, percentual: "0,07%", destaque: false },
+{ rotulo: "Contrato Assinado", valor: 3, percentual: "0,07%", destaque: false },
+{ rotulo: "Desembolso", valor: 3, percentual: "0,07%", destaque: false }
+],
+moto: [
+{ rotulo: "Leads Recebidos", valor: 1714, percentual: "100%", destaque: false },
+{ rotulo: "Crédito Aprovado", valor: 46, percentual: "2,68%", destaque: false, subdivisao: { automatico: { valor: 33, percentual: "71,7%", fracao: 0.717 }, mesa: { valor: 13, percentual: "28,3%", fracao: 0.283 } } },
+{ rotulo: "Oferta Aceita", valor: 9, percentual: "0,53%", destaque: false },
+{ rotulo: "Reconhecimento Aprovado", valor: 6, percentual: "0,35%", destaque: false },
+{ rotulo: "Vistoria Aprovada", valor: 1, percentual: "0,06%", destaque: false },
+{ rotulo: "Documentação Aprovada", valor: 1, percentual: "0,06%", destaque: false },
+{ rotulo: "Contrato Assinado", valor: 1, percentual: "0,06%", destaque: false },
+{ rotulo: "Desembolso", valor: 1, percentual: "0,06%", destaque: false }
+]
+}
+};
+DATA.funil.avanco = FUNIL_DATA.avanco;
+DATA.funil.entrada = FUNIL_DATA.entrada;
+DATA.funil.escalaFixa = true;
+DATA.funil.nota = "Largura das faixas representa a ordem das etapas, não as quantidades.";
+DATA.desembolso = { total: 4, valor: 56355.50, desembolsados: 4, parados: 0, naoRealizados: 0, desistentes: 0 };
+DATA.metodologia.definicoes.push("NOMENCLATURA: a etapa final do workflow é cadastrada como 'Ganho' em BPM_STEP. O cliente a denomina 'Desembolso'. Todo o BI usa o rótulo 'Desembolso' para essa etapa.");
+
+const UNAVAILABLE_TEXT = "O motivo da negativa não é registrado na base. As tabelas de jornada (BPM_EXEC, BPM_EXEC_STATUS, BPM_STEP) não possuem campo de motivo, e a oportunidade registra apenas o motivo de encerramento por etapa.";
+
+const fmtBRL = v => "R$ " + Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtN = v => Number(v).toLocaleString("pt-BR");
+
+const SCREENS = [
+{ id: "funil", nome: "Funil Geral", render: renderFunil },
+{ id: "decisao", nome: "Decisão de Crédito", render: renderDecisao },
+{ id: "aceite", nome: "Aceite da Oferta", render: renderAceite },
+{ id: "reconhecimento", nome: "Reconhecimento Facial", render: renderReconhecimento },
+{ id: "vistoria", nome: "Vistoria", render: renderVistoria },
+{ id: "documentacao", nome: "Documentação", render: renderDocumentacao },
+{ id: "contrato", nome: "Assinatura do Contrato", render: renderContrato },
+{ id: "desembolso", nome: "Desembolso", render: renderDesembolso },
+{ id: "desistencias", nome: "Motivos de Desistências", render: renderDesistencias },
+{ id: "negativas", nome: "Motivos de Negativas", render: renderNegativas },
+{ id: "parados", nome: "Parados na Esteira", render: renderParados },
+{ id: "tempo", nome: "Tempo por Etapa", render: renderTempo },
+{ id: "veiculo", nome: "Tipo de Veículo", render: renderVeiculo },
+{ id: "metodologia", nome: "Metodologia", render: renderMetodologia }
+];
+
+function el(tag, cls, html) {
+const e = document.createElement(tag);
+if (cls) e.className = cls;
+if (html !== undefined) e.innerHTML = html;
+return e;
+}
+
+function unavailableCard(title = "Informação não disponível", text = UNAVAILABLE_TEXT) {
+return el("div", "unavail", `<div class="ico">i</div><div><h4>${title}</h4><p>${text}</p></div>`);
+}
+
+function screenHead(title) {
+const h = el("div", "screen-head");
+h.innerHTML = `<h2 class="screen-title">${title}</h2><span class="screen-meta">Última movimentação: ${DATA.meta.ultimaMovimentacao}</span>`;
+return h;
+}
+
+function bigTotal(label, qtd, valor, pctText) {
+const c = el("div", "card");
+c.innerHTML = `<div class="label">${label}</div>
+<div class="big-total" style="margin-top:8px">
+<span class="n">${fmtN(qtd)}</span>
+${valor !== undefined ? `<span class="v">${fmtBRL(valor)}</span>` : ""}
+${pctText ? `<span class="v">${pctText}</span>` : ""}
+</div>`;
+return c;
+}
+
+function stageCards(caixas, total, colsClass = "g-5") {
+const g = el("div", `grid ${colsClass}`);
+caixas.forEach(c => {
+const pct = total ? ((c.qtd / total) * 100).toFixed(1).replace(".", ",") + "%" : "0%";
+const card = el("div", "card stage-card");
+card.innerHTML = `<div class="label">${c.nome}</div>
+<div class="stage-n">${fmtN(c.qtd)}</div>
+<div class="stage-desc">${c.desc || ""}</div>
+<div class="stage-pct">${c.pct && !c.pct.includes("%") ? c.pct : (c.pctShow || pct)}</div>
+<div class="stage-pct-lbl">do total da etapa</div>
+${c.valor !== undefined ? `<div class="stage-val">${fmtBRL(c.valor)}</div>` : ""}`;
+g.appendChild(card);
+});
+return g;
+}
+
+function note(text) {
+return el("p", "note", text);
+}
+
+const FUNIL_OPAC = [1, 0.92, 0.84, 0.76, 0.68, 0.62, 0.56, 0.50, 0.46];
+const FUNIL_BASE = "#12263A";
+const FUNIL_RED = "#C0392B";
+const FUNIL_SUB = "#1F3A55";
+
+function fmtPctTxt(p) { return p ? ` (${p})` : ""; }
+
+const FN_CLIP = [
+"polygon(0% 0%, 100% 0%, 97.3% 100%, 2.7% 100%)",
+"polygon(2.7% 0%, 97.3% 0%, 94.6% 100%, 5.4% 100%)",
+"polygon(5.4% 0%, 94.6% 0%, 91.9% 100%, 8.1% 100%)",
+"polygon(8.1% 0%, 91.9% 0%, 89.2% 100%, 10.8% 100%)",
+"polygon(10.8% 0%, 89.2% 0%, 86.5% 100%, 13.5% 100%)",
+"polygon(13.5% 0%, 86.5% 0%, 83.8% 100%, 16.2% 100%)",
+"polygon(16.2% 0%, 83.8% 0%, 81.1% 100%, 18.9% 100%)",
+"polygon(18.9% 0%, 81.1% 0%, 78.4% 100%, 21.6% 100%)"
+];
+const FN_OPAC = [1, null, 0.78, 0.68, 0.60, 0.54, 0.48, 0.44];
+const FN_CORES = { automatico: "#1E6FD9", mesa: "#E8A33D", red: "#C0392B", base: "#12263A" };
+
+function buildFunilLines(linhas) {
+const stage = el("div", "fn-stage");
+linhas.slice(0, 8).forEach((r, i) => {
+const isRed = !!r.destaque;
+const line = el("div", "fn-line" + (isRed ? " red" : ""));
+const lbl = el("div", "fn-lbl");
+let lblHtml = r.rotulo;
+if (r.subdivisao) {
+const s = r.subdivisao;
+lblHtml += `<span class="fn-leg"><span style="background:${FN_CORES.automatico}"></span>Automático ${fmtN(s.automatico.valor)} (${s.automatico.percentual})</span>`;
+lblHtml += `<span class="fn-leg"><span style="background:${FN_CORES.mesa}"></span>Mesa de Crédito ${fmtN(s.mesa.valor)} (${s.mesa.percentual})</span>`;
+}
+lbl.innerHTML = lblHtml;
+const track = el("div", "fn-track");
+track.style.clipPath = FN_CLIP[i];
+track.style.webkitClipPath = FN_CLIP[i];
+if (r.subdivisao) {
+const a = el("div", "fn-seg-bar");
+a.style.width = (r.subdivisao.automatico.fracao * 100).toFixed(4) + "%";
+a.style.background = FN_CORES.automatico;
+const m = el("div", "fn-seg-bar");
+m.style.width = (r.subdivisao.mesa.fracao * 100).toFixed(4) + "%";
+m.style.background = FN_CORES.mesa;
+track.appendChild(a); track.appendChild(m);
+} else {
+const b = el("div", "fn-band");
+const color = isRed ? FN_CORES.red : FN_CORES.base;
+b.style.background = color;
+b.style.opacity = isRed ? 1 : FN_OPAC[i];
+track.appendChild(b);
+}
+const num = el("div", "fn-num");
+num.innerHTML = fmtN(r.valor) + (r.percentual ? `<small>(${r.percentual})</small>` : "");
+line.appendChild(lbl); line.appendChild(track); line.appendChild(num);
+stage.appendChild(line);
+});
+return stage;
+}
+
+function buildFunilSVG(linhas, comVermelho) {
+const W = 560, H = 620, GAP = 3, N = 9, BAND = 62, STEP = 46.25;
+const cx = W / 2;
+const ns = "http://www.w3.org/2000/svg";
+const svg = document.createElementNS(ns, "svg");
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+svg.setAttribute("width", "100%");
+svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+svg.setAttribute("class", "fn-svg");
+const band = (i) => {
+const top = i * BAND, bot = top + BAND - GAP;
+const wt = W - i * STEP, wb = W - (i + 1) * STEP;
+return { top, bot, wt, wb };
+};
+const addText = (g, x, y, cls, txt) => {
+const t = document.createElementNS(ns, "text");
+t.setAttribute("x", x); t.setAttribute("y", y); t.setAttribute("class", cls);
+t.textContent = txt; g.appendChild(t); return t;
+};
+const addBand = (g, pts, fill, opacity) => {
+const p = document.createElementNS(ns, "polygon");
+p.setAttribute("points", pts.map(q => q.join(",")).join(" "));
+p.setAttribute("fill", fill);
+p.setAttribute("opacity", opacity);
+g.appendChild(p);
+};
+for (let i = 0; i < N; i++) {
+const r = linhas[i];
+const b = band(i);
+const red = comVermelho && r.destaque;
+const fill = red ? FUNIL_RED : FUNIL_BASE;
+const op = red ? 0.92 : FUNIL_OPAC[i];
+const g = document.createElementNS(ns, "g");
+if (i === 2) {
+const mid = (b.wt + b.wb) / 2;
+const xTop = (xl, w) => [cx - w / 2 + (xl ? 0 : 0), 0];
+const wTop = b.wt, wBot = b.wb;
+const leftT = cx - wTop / 2, rightT = cx + wTop / 2;
+const leftB = cx - wBot / 2, rightB = cx + wBot / 2;
+const midTop = b.top + BAND / 2 - GAP / 2;
+const yTopT = b.top, yBotB = b.bot;
+const lerp = (y) => {
+const t = (y - b.top) / (b.bot - b.top);
+return { l: leftT + (leftB - leftT) * t, r: rightT + (rightB - rightT) * t };
+};
+const upA = lerp(b.top);
+const dnA = lerp(midTop);
+const upB = lerp(midTop + GAP);
+const dnB = lerp(b.bot);
+const colA = "#1B4A78";
+const colB = "#1F5A92";
+addBand(g, [[upA.l, b.top], [upA.r, b.top], [dnA.r, midTop], [dnA.l, midTop]], colA, 1);
+addBand(g, [[upB.l, midTop + GAP], [upB.r, midTop + GAP], [dnB.r, b.bot], [dnB.l, b.bot]], colB, 1);
+const lx = (upA.l + upA.r) / 2 - 0;
+const lw = (dnA.l + dnA.r) / 2;
+const cA = (upA.l + upA.r + dnA.r + dnA.l) / 4;
+const yA1 = (b.top + midTop) / 2;
+addText(g, cA, yA1 - 1, "m1", "Automático");
+addText(g, cA, yA1 + 13, "m2", `${fmtN(linhas[2].valor)}${fmtPctTxt(linhas[2].percentual)}`);
+const cB = (upB.l + upB.r + dnB.r + dnB.l) / 4;
+const yB1 = (midTop + GAP + b.bot) / 2;
+addText(g, cB, yB1 - 1, "m1", "Mesa de Crédito");
+addText(g, cB, yB1 + 13, "m2", `${fmtN(linhas[3].valor)}${fmtPctTxt(linhas[3].percentual)}`);
+} else {
+const hw = b.wt, lw = b.wb;
+const pts = [
+[cx - b.wt / 2, b.top], [cx + b.wt / 2, b.top],
+[cx + b.wb / 2, b.bot], [cx - b.wb / 2, b.bot]
+];
+addBand(g, pts, fill, op);
+const yc = (b.top + b.bot) / 2;
+const narrow = i >= 4;
+const c1 = narrow ? "n1" : "s1";
+const c2 = narrow ? "n2" : "s2";
+addText(g, cx, yc - 7, c1, r.rotulo);
+const t2 = document.createElementNS(ns, "text");
+t2.setAttribute("x", cx); t2.setAttribute("y", yc + 12); t2.setAttribute("class", c2);
+const v = document.createElementNS(ns, "tspan");
+v.textContent = fmtN(r.valor);
+t2.appendChild(v);
+if (r.percentual) {
+const p = document.createElementNS(ns, "tspan");
+p.setAttribute("class", "p");
+p.textContent = ` (${r.percentual})`;
+t2.appendChild(p);
+}
+g.appendChild(t2);
+}
+svg.appendChild(g);
+}
+return svg;
+}
+
+function buildFunilPanel(titulo, legenda, linhas) {
+const card = el("div", "card");
+card.innerHTML = `<h3 class="fn-title">${titulo}</h3><p class="fn-legend">${legenda}</p>
+<div class="fn-legend-row"><span><i style="background:#1E6FD9"></i>Automático</span><span><i style="background:#E8A33D"></i>Mesa de Crédito</span><span><i style="background:#C0392B"></i>Menor avanço</span></div>`;
+card.appendChild(buildFunilLines(linhas));
+return card;
+}
+
+function funilOpacidades(n) {
+const out = [];
+for (let i = 0; i < n; i++) out.push(+(1 - (0.45 * i) / (n - 1)).toFixed(2));
+return out;
+}
+
+function renderFunilDuplo(wrap, seg) {
+wrap.innerHTML = "";
+const f = DATA.funil;
+wrap.appendChild(buildFunilPanel("% de Avanço das Etapas", "Quanto da etapa anterior avançou para esta. Em vermelho, a etapa com o menor avanço. Em Automático e Mesa de Crédito, a participação no total de aprovados.", f.avanco[seg]));
+wrap.appendChild(buildFunilPanel("% Entrada de Leads", "Quanto dos leads recebidos chegou a esta etapa. Em Automático e Mesa de Crédito, a participação no total de aprovados.", f.entrada[seg]));
+}
+
+function renderFunil(main) {
+const etapas = DATA.funil.etapas;
+const g = DATA.global;
+main.innerHTML = "";
+main.appendChild(screenHead("Funil Geral"));
+
+const kg = el("div", "grid g-6");
+[
+{ l: "Leads Recebidos", v: fmtN(g.leads.qtd), s: fmtBRL(g.leads.valor) },
+{ l: "Aprovados no Crédito", v: fmtN(g.aprovadosCredito.qtd), s: fmtBRL(g.aprovadosCredito.valor) },
+{ l: "Desembolso", v: fmtN(g.ganhos.qtd), s: fmtBRL(g.ganhos.valor) },
+{ l: "% de Concretização", v: "2,57%", s: "aprovados ÷ leads" },
+{ l: "% de Efetividade", v: "0,07%", s: "desembolsos ÷ leads recebidos" },
+{ l: "Ticket Médio", v: fmtBRL(g.ticketMedio), s: "por ganho" }
+].forEach(k => {
+kg.appendChild(el("div", "card", `<div class="label">${k.l}</div><div class="kpi-value">${k.v}</div><div class="kpi-sub">${k.s}</div>`));
+});
+main.appendChild(kg);
+
+const two = el("div", "grid g-2");
+main.appendChild(two);
+two.style.marginTop = "12px";
+
+const seg = el("div", "fn-seg no-print");
+seg.innerHTML = `<span>Segmento:</span><div class="toggle" id="segToggle">
+<button data-seg="todos" class="on">Todos</button>
+<button data-seg="leve">Veículo Leve</button>
+<button data-seg="moto">Moto</button>
+</div><span>Funis por segmento · KPIs no recorte total</span>`;
+main.appendChild(seg);
+const wrap = el("div", "card fn-wrap");
+wrap.style.marginTop = "12px";
+main.appendChild(wrap);
+renderFunilDuplo(wrap, "todos");
+seg.querySelectorAll("#segToggle button").forEach(b => {
+b.addEventListener("click", () => {
+seg.querySelectorAll("#segToggle button").forEach(x => x.classList.remove("on"));
+b.classList.add("on");
+renderFunilDuplo(wrap, b.dataset.seg);
+skipUIToast(`Segmento: ${b.textContent}`);
+});
+});
+main.appendChild(el("div", "fn-note-box", "Funil ilustrativo: a largura das faixas representa a ordem das etapas, não as quantidades. Os números ao lado são os valores reais do recorte. A única leitura visual de magnitude é a faixa destacada em vermelho, que indica a etapa com o menor avanço. Na faixa Crédito Aprovado, a divisão entre azul e âmbar é proporcional à participação de cada caminho no total aprovado."));
+main.appendChild(el("p", "fn-note", "Percentual entre parênteses = quanto da etapa anterior avançou para esta. Os 4 contratos assinados resultaram nos 4 desembolsos: não há perda registrada entre a assinatura e o desembolso neste recorte."));
+}
+
+function unavailableRow(nome) {
+const row = el("div", "bar-row");
+row.innerHTML = `<span>${nome}</span><div class="bar-track"></div><span class="bar-val"><small>não disponível</small></span>`;
+return row;
+}
+
+function skipUIToast(msg) {
+if (window.skipUI && window.skipUI.toast) window.skipUI.toast(msg);
+}
+
+function renderDecisao(main) {
+const d = DATA.decisaoCredito;
+main.innerHTML = "";
+main.appendChild(screenHead("Decisão de Crédito"));
+main.appendChild(bigTotal("Total de Leads Recebidos", DATA.global.leads.qtd, DATA.global.leads.valor));
+
+const two = el("div", "grid g-2");
+two.style.marginTop = "12px";
+
+const mesa = el("div", "card");
+mesa.innerHTML = `<h3 class="card-title">Mesa de Crédito</h3>
+<p class="card-sub">Derivados para análise da mesa — ${fmtN(d.mesa.qtd)} · ${d.mesa.pctLeads} dos leads · ${fmtBRL(d.mesa.valor)}</p>`;
+const mg = stageCards(d.mesa.caixas.map(c => ({ ...c, pctShow: c.pct })), d.mesa.qtd, "g-3");
+mesa.appendChild(mg);
+
+const est = el("div", "card");
+est.innerHTML = `<h3 class="card-title">Esteira Automatizada</h3>
+<p class="card-sub">Decididos pelo motor — ${fmtN(d.esteira.qtd)} · ${d.esteira.pctLeads} dos leads</p>`;
+est.appendChild(stageCards(d.esteira.caixas.map(c => ({ ...c, pctShow: c.pct })), d.esteira.qtd, "g-2"));
+
+two.appendChild(mesa);
+two.appendChild(est);
+main.appendChild(two);
+
+const motivos = el("div", "grid g-2");
+motivos.style.marginTop = "12px";
+motivos.appendChild(unavailableCard("Motivos dos negados — indisponível"));
+motivos.appendChild(unavailableCard("Motivos dos desistentes — indisponível"));
+main.appendChild(motivos);
+main.appendChild(note(d.nota));
+}
+
+function renderAceite(main) {
+const a = DATA.aceite;
+main.innerHTML = "";
+main.appendChild(screenHead("Aceite da Oferta"));
+main.appendChild(bigTotal("Total de Ofertas", a.total.qtd, a.total.valor));
+main.appendChild(el("div", "", ""));
+const wrap = el("div", "card"); wrap.style.marginTop = "12px";
+wrap.appendChild(stageCards(a.caixas.map(c => ({ ...c, pctShow: c.pct })), a.total.qtd, "g-4"));
+main.appendChild(wrap);
+const motivos = el("div", "grid g-2"); motivos.style.marginTop = "12px";
+motivos.appendChild(unavailableCard("Motivos dos negados — indisponível"));
+motivos.appendChild(unavailableCard("Motivos dos desistentes — indisponível"));
+main.appendChild(motivos);
+main.appendChild(note(a.nota));
+}
+
+function renderReconhecimento(main) {
+const r = DATA.reconhecimento;
+main.innerHTML = "";
+main.appendChild(screenHead("Reconhecimento Facial"));
+main.appendChild(bigTotal("Total de Leads na Etapa", r.total.qtd, r.total.valor));
+const wrap = el("div", "card"); wrap.style.marginTop = "12px";
+wrap.appendChild(stageCards(r.caixas.map(c => ({ ...c, pctShow: c.pct })), r.total.qtd, "g-5"));
+main.appendChild(wrap);
+main.appendChild(note(r.nota));
+main.appendChild(unavailableCard("Motivos da parada — indisponível").parentElement ? el("div", "", "") : el("div", "", ""));
+const motivos = el("div", "grid g-2"); motivos.style.marginTop = "12px";
+motivos.appendChild(unavailableCard("Motivos da parada — indisponível"));
+motivos.appendChild(unavailableCard("Motivos dos negados — indisponível"));
+main.appendChild(motivos);
+}
+
+function renderVistoria(main) {
+const v = DATA.vistoria;
+main.innerHTML = "";
+main.appendChild(screenHead("Vistoria"));
+main.appendChild(bigTotal("Total de Leads na Etapa", v.total.qtd, v.total.valor));
+const wrap = el("div", "card"); wrap.style.marginTop = "12px";
+wrap.appendChild(stageCards(v.caixas.map(c => ({ ...c, pctShow: c.pct })), v.total.qtd, "g-3"));
+main.appendChild(wrap);
+const motivos = el("div", "grid g-2"); motivos.style.marginTop = "12px";
+motivos.appendChild(unavailableCard("Motivos dos negados — indisponível"));
+motivos.appendChild(unavailableCard("Motivos da parada — indisponível"));
+main.appendChild(motivos);
+main.appendChild(note(v.nota));
+}
+
+function renderDocumentacao(main) {
+const d = DATA.documentacao;
+main.innerHTML = "";
+main.appendChild(screenHead("Documentação"));
+main.appendChild(bigTotal("Total de Leads na Etapa", d.total.qtd, d.total.valor));
+const wrap = el("div", "card"); wrap.style.marginTop = "12px";
+wrap.appendChild(stageCards(d.caixas.map(c => ({ ...c, pctShow: c.pct })), d.total.qtd, "g-3"));
+main.appendChild(wrap);
+const motivos = el("div", "grid g-2"); motivos.style.marginTop = "12px";
+motivos.appendChild(unavailableCard("Motivos dos negados — indisponível"));
+motivos.appendChild(unavailableCard("Motivos da parada — indisponível"));
+main.appendChild(motivos);
+}
+
+function renderContrato(main) {
+const c = DATA.contrato;
+main.innerHTML = "";
+main.appendChild(screenHead("Assinatura do Contrato"));
+main.appendChild(bigTotal("Total de Contratos", c.total.qtd, c.total.valor));
+const wrap = el("div", "card"); wrap.style.marginTop = "12px";
+wrap.appendChild(stageCards(c.caixas.map(x => ({ ...x, pctShow: x.pct || "0%" })), c.total.qtd, "g-4"));
+main.appendChild(wrap);
+main.appendChild(note(c.nota));
+}
+
+function renderDesembolso(main) {
+const d = DATA.desembolso;
+main.innerHTML = "";
+const head = screenHead("Desembolso");
+head.querySelector(".screen-title").insertAdjacentHTML("afterend", `<p class="screen-meta" style="margin:2px 0 0;font-size:11px">Etapa final da jornada — registrada como Ganho no BPM</p>`);
+main.appendChild(head);
+main.appendChild(bigTotal("Total de Desembolsos", d.total, d.valor));
+const wrap = el("div", "card"); wrap.style.marginTop = "12px";
+wrap.appendChild(stageCards([
+{ nome: "Desembolsados", qtd: d.desembolsados, pctShow: "100,0%" },
+{ nome: "Parados na Esteira", qtd: d.parados, pctShow: "0,0%" },
+{ nome: "Não Realizados", qtd: d.naoRealizados, pctShow: "0,0%" },
+{ nome: "Desistentes", qtd: d.desistentes, pctShow: "0,0%" }
+], d.total, "g-4"));
+main.appendChild(wrap);
+main.appendChild(unavailableCard("Informação não disponível", "Motivo não registrado. Não há jornada nesta condição no recorte atual."));
+main.appendChild(note("O cliente denomina 'Desembolso' a etapa que o BPM registra como 'Ganho'. A assinatura e a liquidação financeira ocorrem no processo do parceiro de negócio; a base devolve apenas os campos de contrato assinado e pagamento realizado, que estão fora do escopo deste BI. O valor exibido é o valor solicitado (VL_TOTAL) das jornadas que chegaram ao desembolso, não o valor efetivamente liberado."));
+}
+
+function renderDesistencias(main) {
+const d = DATA.desistencias;
+main.innerHTML = "";
+main.appendChild(screenHead("Motivos de Desistências"));
+main.appendChild(bigTotal("Total de Desistências", d.total, undefined, `${d.pctLeads} dos leads recebidos`));
+const wrap = el("div", "card"); wrap.style.marginTop = "12px";
+wrap.appendChild(stageCards(d.porEtapa.map(x => ({ nome: x.nome, qtd: x.qtd, pctShow: x.pct ? `${x.pct} do total de desistências` : "0%" })), d.total, "g-4"));
+main.appendChild(wrap);
+main.appendChild(unavailableCard("Motivos declarados pelo cliente — indisponível", d.ressalva));
+main.appendChild(note(d.nota));
+}
+
+function renderNegativas(main) {
+const n = DATA.negativas;
+main.innerHTML = "";
+main.appendChild(screenHead("Motivos de Negativas"));
+main.appendChild(bigTotal("Total de Negativas", n.total, undefined, `${n.pctLeads} dos leads recebidos`));
+const sdr = el("div", "pill pill-amber");
+sdr.style.marginTop = "8px"; sdr.style.display = "inline-block";
+sdr.textContent = `Interferência humana (SDR): ${n.interferenciaSDR}`;
+main.appendChild(sdr);
+const wrap = el("div", "card"); wrap.style.marginTop = "12px";
+wrap.appendChild(stageCards(n.porEtapa.map(x => ({ nome: x.nome, qtd: x.qtd, pctShow: `${x.pct} das negativas` })), n.total, "g-4"));
+main.appendChild(wrap);
+main.appendChild(unavailableCard("Motivo da negativa — indisponível"));
+main.appendChild(note(n.nota));
+}
+
+function renderParados(main) {
+const p = DATA.parados;
+main.innerHTML = "";
+main.appendChild(screenHead("Parados na Esteira"));
+main.appendChild(bigTotal("Total de Parados", p.total, p.valor, `${p.pctLeads} dos leads`));
+
+const cards = el("div", "grid g-2"); cards.style.marginTop = "12px";
+p.destaques.forEach(t => cards.appendChild(el("div", "card", `<div class="label">Destaque</div><div class="kpi-value" style="font-size:18px">${t}</div>`)));
+main.appendChild(cards);
+
+const tbl = el("div", "card"); tbl.style.marginTop = "12px";
+tbl.innerHTML = `<h3 class="card-title">Parados por etapa</h3><p class="card-sub">Dias na etapa atual: média, mediana e máximo.</p>`;
+const tw = el("div", "tbl-wrap");
+tw.innerHTML = `<table class="bi"><thead><tr><th>Etapa</th><th class="r">Parados</th><th class="r">% dos parados</th><th class="r">Dias (média)</th><th class="r">Dias (mediana)</th><th class="r">Dias (máx)</th><th class="r">Valor (R$)</th></tr></thead><tbody>
+${p.tabela.map(r => `<tr><td>${r.etapa}</td><td class="r">${fmtN(r.qtd)}</td><td class="r">${r.pct}</td><td class="r">${r.media}</td><td class="r">${r.mediana}</td><td class="r">${r.max}</td><td class="r">${fmtBRL(r.valor)}</td></tr>`).join("")}
+</tbody></table>`;
+tbl.appendChild(tw);
+main.appendChild(tbl);
+
+const fx = el("div", "card"); fx.style.marginTop = "12px";
+fx.innerHTML = `<h3 class="card-title">Distribuição por faixa de dias</h3><p class="card-sub">Quantidade de parados em cada faixa (0–7 · 8–15 · 16–30 · 31+ dias).</p>`;
+const labels = ["0–7", "8–15", "16–30", "31+"];
+const colors = ["#A9CCF3", "#6EA8E8", "#1E6FD9", "#12263A"];
+p.faixas.forEach(f => {
+const total = f.f.reduce((a, b) => a + b, 0) || 1;
+const row = el("div", "stacked-row");
+row.innerHTML = `<span>${f.etapa}</span><div><div class="stacked">${f.f.map((v, i) => `<div style="width:${(v / total * 100).toFixed(2)}%;background:${colors[i]}" title="${labels[i]} dias: ${v}"></div>`).join("")}</div>
+<div class="legend" style="margin:2px 0 0">${f.f.map((v, i) => `<span>${labels[i]}: ${v}</span>`).join("")}</div></div>`;
+fx.appendChild(row);
+});
+const lg = el("div", "legend");
+lg.innerHTML = labels.map((l, i) => `<span><i style="background:${colors[i]}"></i>${l} dias</span>`).join("");
+fx.appendChild(lg);
+main.appendChild(fx);
+main.appendChild(note(p.nota));
+}
+
+function renderTempo(main) {
+const t = DATA.tempoEtapa;
+main.innerHTML = "";
+main.appendChild(screenHead("Tempo por Etapa"));
+const card = el("div", "card");
+card.innerHTML = `<h3 class="card-title">${t.titulo}</h3><p class="card-sub">Valores em dias.</p>`;
+const tw = el("div", "tbl-wrap");
+tw.innerHTML = `<table class="bi"><thead><tr><th>Etapa</th><th class="r">Registros concluídos</th><th class="r">Média (dias)</th><th class="r">Mediana (dias)</th><th class="r">Máximo (dias)</th></tr></thead><tbody>
+${t.linhas.map(r => `<tr><td>${r.etapa}</td><td class="r">${fmtN(r.registros)}</td><td class="r">${r.media}</td><td class="r">${r.mediana}</td><td class="r">${r.max}</td></tr>`).join("")}
+</tbody></table>`;
+card.appendChild(tw);
+main.appendChild(card);
+const hl = el("div", "card"); hl.style.marginTop = "12px";
+hl.style.borderLeft = "4px solid #1E6FD9";
+hl.innerHTML = `<div class="label">Leitura analítica</div><p style="margin:6px 0 0;font-size:14px;line-height:1.6">${t.nota}</p>`;
+main.appendChild(hl);
+}
+
+function renderVeiculo(main) {
+const v = DATA.veiculo;
+main.innerHTML = "";
+main.appendChild(screenHead("Tipo de Veículo"));
+const card = el("div", "card");
+card.innerHTML = `<h3 class="card-title">Jornadas por tipo de veículo</h3><p class="card-sub">Distribuição, valor e avanço por etapa.</p>`;
+const tw = el("div", "tbl-wrap");
+tw.innerHTML = `<table class="bi"><thead><tr><th>Tipo</th><th class="r">Jornadas</th><th class="r">%</th><th class="r">Valor (R$)</th><th class="r">Chegaram ao Aceite</th><th class="r">Reconhecimento</th><th class="r">Contrato</th><th class="r" title="Etapa Ganho no BPM">Desembolso</th><th class="r">Perdidas</th></tr></thead><tbody>
+${v.linhas.map(r => `<tr><td>${r.tipo}</td><td class="r">${fmtN(r.jornadas)}</td><td class="r">${r.pct}</td><td class="r">${fmtBRL(r.valor)}</td><td class="r">${r.aceite}</td><td class="r">${r.reconhecimento}</td><td class="r">${r.contrato}</td><td class="r">${r.ganho}</td><td class="r">${fmtN(r.perdidas)}</td></tr>`).join("")}
+</tbody></table>`;
+card.appendChild(tw);
+main.appendChild(card);
+
+const chart = el("div", "card"); chart.style.marginTop = "12px";
+chart.innerHTML = `<h3 class="card-title">Conversão ao Aceite por tipo</h3><p class="card-sub">Jornadas que chegaram ao Aceite sobre o total do tipo.</p>`;
+const bars = el("div", "vbar");
+const leve = v.linhas[0], moto = v.linhas[1];
+const maxPct = 3;
+[{ n: "Veículo Leve", q: leve.aceite, t: leve.jornadas, p: "2,53%", v: 2.53 }, { n: "Moto", q: moto.aceite, t: moto.jornadas, p: "2,68%", v: 2.68 }].forEach(b => {
+bars.appendChild(el("div", "col", `<div class="vv">${b.p}</div><div class="fill" style="height:${(b.v / maxPct * 100).toFixed(1)}%"></div><div class="cap">${b.n}<br>${b.q} de ${fmtN(b.t)}</div>`));
+});
+chart.appendChild(bars);
+main.appendChild(chart);
+main.appendChild(note(v.nota));
+}
+
+function renderMetodologia(main) {
+const m = DATA.metodologia;
+main.innerHTML = "";
+main.appendChild(screenHead("Metodologia"));
+const card = el("div", "card");
+const block = (t, body) => `<div class="meth-block"><h4>${t}</h4>${body}</div>`;
+card.innerHTML = [
+block("FONTE", `<p>${m.fonte}</p>`),
+block("RECORTE", `<p>${m.recorte}</p>`),
+block("RELACIONAMENTOS", `<p>${m.relacionamentos}</p>`),
+block("VALOR", `<p>${m.valor}</p>`),
+block("DEFINIÇÕES", `<ul>${m.definicoes.map(d => `<li>${d}</li>`).join("")}</ul>`),
+block("LIMITAÇÕES CONHECIDAS", `<ul>${m.limitacoes.map(d => `<li>${d}</li>`).join("")}</ul>`),
+block("NOTA DE STATUS", `<p>${m.nota}</p>`),
+block("NOMENCLATURA", `<p>O desembolso é a própria etapa final da jornada (Ganho). O que não existe na base é o valor financeiro efetivamente liberado e o detalhamento das etapas internas de contrato e pagamento, que pertencem ao parceiro.</p>`)
+].join("");
+main.appendChild(card);
+}
+
+function buildNav() {
+const nav = document.getElementById("nav");
+const main = document.getElementById("main");
+SCREENS.forEach((s, i) => {
+const b = el("button", "nav-item");
+b.type = "button";
+b.dataset.id = s.id;
+b.innerHTML = `<span class="nav-num">${i + 1}</span><span>${s.nome}</span>`;
+b.addEventListener("click", () => showScreen(i));
+nav.appendChild(b);
+});
+}
+
+function showScreen(i) {
+const main = document.getElementById("main");
+document.querySelectorAll(".nav-item").forEach((b, idx) => b.classList.toggle("active", idx === i));
+main.classList.remove("fade-swap");
+void main.offsetWidth;
+main.classList.add("fade-swap");
+SCREENS[i].render(main);
+main.style.animation = "none"; void main.offsetWidth; main.style.animation = "";
+window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function buildJSON() { return JSON.stringify(DATA, null, 2); }
+
+function fallbackCopy(text) {
+const ta = document.createElement("textarea");
+ta.className = "clip-fallback";
+ta.value = text;
+document.body.appendChild(ta);
+ta.select();
+let ok = false;
+try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+ta.remove();
+return ok;
+}
+
+function setupActions() {
+document.getElementById("btnDownload").addEventListener("click", () => {
+const blob = new Blob([buildJSON()], { type: "application/json" });
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url; a.download = "omnifinanceira-bi.json";
+document.body.appendChild(a); a.click(); a.remove();
+setTimeout(() => URL.revokeObjectURL(url), 1000);
+skipUIToast("JSON baixado: omnifinanceira-bi.json");
+});
+document.getElementById("btnCopy").addEventListener("click", () => {
+const txt = buildJSON();
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(txt)
+.then(() => skipUIToast("JSON copiado para a área de transferência"))
+.catch(() => {
+const ok = fallbackCopy(txt);
+skipUIToast(ok ? "JSON copiado" : "Não foi possível copiar", ok ? {} : { type: "error" });
+});
+} else {
+const ok = fallbackCopy(txt);
+skipUIToast(ok ? "JSON copiado" : "Não foi possível copiar", ok ? {} : { type: "error" });
+}
+});
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+buildNav();
+setupActions();
+showScreen(0);
+});
+</script>
+</body>
+</html>
